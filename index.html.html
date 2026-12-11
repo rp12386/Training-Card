@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+(function(){
+  /* ---- Theme engine: 10 palettes x Light/Dark = 20 glossy themes ---- */
+  var P=[
+    {id:'ocean',n:'Ocean',h:212,s:70,a:36,bl:42},
+    {id:'aurora',n:'Aurora',h:168,s:62,a:330,bl:34},
+    {id:'sunset',n:'Sunset',h:12,s:76,a:42,bl:42},
+    {id:'amethyst',n:'Amethyst',h:268,s:56,a:44,bl:46},
+    {id:'rose',n:'Rose',h:338,s:64,a:38,bl:44},
+    {id:'citrus',n:'Citrus',h:92,s:62,a:22,bl:34},
+    {id:'arctic',n:'Arctic',h:195,s:78,a:14,bl:36},
+    {id:'copper',n:'Copper',h:28,s:56,a:188,bl:40},
+    {id:'slate',n:'Slate',h:220,s:14,a:200,bl:38},
+    {id:'neon',n:'Neon',h:292,s:84,a:158,bl:44}
+  ];
+  function C(h,s,l,a){return 'hsl('+h+' '+s+'% '+l+'%'+(a!=null?' / '+a:'')+')';}
+  function vars(p,m){
+    var h=p.h,s=p.s,a=p.a,bl=p.bl,sb=Math.min(45,s),v={};
+    if(m==='dark'){
+      v={'--navy':C(h,s,66),'--navy-2':C(h,s,74),'--navy-deep':C(h,Math.round(s*.8),6),
+        '--amber':C(a,92,62),'--amber-2':C(a,100,74),'--amber-3':C(a,85,46),'--amber-dark':C(a,90,70),'--amber-light':C(a,50,16),
+        '--bg':C(h,Math.round(sb*.8),7),'--card-bg':C(h,Math.round(sb*.7),12),'--card-hi':C(h,Math.round(sb*.7),17),
+        '--border':C(h,Math.round(sb*.6),22),'--border-soft':C(h,Math.round(sb*.6),17),
+        '--text':C(h,Math.round(sb*.5),93),'--muted':C(h,Math.round(sb*.4),70),
+        '--danger-light':'#3b1f1d','--danger-dark':'#ff8a82','--success-light':'#16301f','--success-dark':'#5fd08b',
+        '--t-d':C(h,Math.round(s*.8),10),'--t-m':C(h,Math.round(s*.8),27),'--t-b':C(h,Math.round(s*.85),Math.min(52,bl+4)),
+        '--g-glass':C(h,sb,12,.6),'--g-glass-b':C(0,0,100,.08),'--g-line':C(0,0,100,.08),
+        '--g-shine':'linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 50%)',
+        '--g-sh':'0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px -18px rgba(0,0,0,.7)',
+        '--blob1':C(a,92,58,.14),'--blob2':C(h,s,50,.2),'--blob3':C((h+60)%360,60,50,.1),
+        '--nav-ink':C(h,40,86),'--h2':C(h,30,94),'--hover-bg':C(0,0,100,.1),
+        '--input-bg':C(h,sb,5,.6),'--wrap-bg':C(h,sb,5,.4),'--modal-bg':C(h,sb,11,.9),
+        '--stat-g1':'#ffffff','--stat-g2':C(h,s,70),'--btn-ink':C(h,40,88),
+        '--toast-bg':C(h,s,5,.92),'--shadow-c':'rgba(0,0,0,.6)'};
+    }else{
+      v={'--navy':C(h,Math.round(s*.9),22),'--navy-2':C(h,s,34),'--navy-deep':C(h,s,12),
+        '--amber':C(a,92,58),'--amber-2':C(a,100,76),'--amber-3':C(a,85,44),'--amber-dark':C(a,80,32),'--amber-light':C(a,95,92),
+        '--bg':C(h,sb,95),'--card-bg':'#ffffff','--card-hi':C(h,sb,93),
+        '--border':C(h,Math.round(sb*.7),86),'--border-soft':C(h,Math.round(sb*.7),91),
+        '--text':C(h,sb,12),'--muted':C(h,Math.round(sb*.4),42),
+        '--t-d':C(h,s,13),'--t-m':C(h,s,27),'--t-b':C(h,s,bl),
+        '--g-glass':'hsl(0 0% 100% / .62)','--g-glass-b':'hsl(0 0% 100% / .7)','--g-line':C(h,40,20,.08),
+        '--g-shine':'linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.08) 48%,rgba(255,255,255,0) 50%)',
+        '--g-sh':'0 1px 0 rgba(255,255,255,.8) inset,0 18px 40px -18px '+C(h,s,20,.35)+',0 2px 6px '+C(h,s,20,.06),
+        '--blob1':C(a,92,58,.28),'--blob2':C(h,s,50,.22),'--blob3':C((h+60)%360,60,55,.14),
+        '--nav-ink':C(h,40,26),'--h2':C(h,55,20),'--hover-bg':'hsl(0 0% 100% / .75)',
+        '--input-bg':'hsl(0 0% 100% / .85)','--wrap-bg':'hsl(0 0% 100% / .55)','--modal-bg':'hsl(0 0% 100% / .84)',
+        '--stat-g1':C(h,s,bl),'--stat-g2':C(h,s,13),'--btn-ink':C(h,s,27),
+        '--toast-bg':C(h,s,10,.9),'--shadow-c':C(h,s,22,.7)};
+    }
+    var o='';for(var k in v)o+=k+':'+v[k]+';';
+    return o+(m==='dark'?'color-scheme:dark;':'');
+  }
+  var css='';
+  P.forEach(function(p){['light','dark'].forEach(function(m){css+='html[data-theme="'+p.id+'"][data-mode="'+m+'"]{'+vars(p,m)+'}\n';});});
+  var st=document.createElement('style');st.id='stcThemeVars';st.textContent=css;document.head.appendChild(st);
+
+  var KEY='stcTheme',LEGACY='trainingCardTheme',root=document.documentElement;
+  function ok(id,m){return P.some(function(p){return p.id===id;})&&(m==='light'||m==='dark');}
+  var id='ocean',mode='light',saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(saved){var q=saved.split('-');if(ok(q[0],q[1])){id=q[0];mode=q[1];}}
+  else{
+    var lg=null;try{lg=localStorage.getItem(LEGACY);}catch(e){}
+    if(lg==='dark')mode='dark';
+    else if(!lg&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)mode='dark';
+  }
+  var subs=[];
+  function paint(){
+    root.setAttribute('data-theme',id);root.setAttribute('data-mode',mode);
+    var m=document.querySelector('meta[name=theme-color]');
+    if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m);}
+    var p=P.filter(function(x){return x.id===id;})[0];
+    m.content=mode==='dark'?C(p.h,Math.round(p.s*.8),10):C(p.h,p.s,13);
+  }
+  paint();
+  window.STC={
+    list:P,
+    get id(){return id;},get mode(){return mode;},
+    set:function(nid,nmode,persist){
+      if(!ok(nid,nmode))return;id=nid;mode=nmode;paint();
+      if(persist!==false){try{localStorage.setItem(KEY,id+'-'+mode);}catch(e){}}
+      subs.forEach(function(f){try{f(id,mode);}catch(e){}});
+    },
+    cycle:function(d){
+      var seq=[];P.forEach(function(p){seq.push([p.id,'light']);seq.push([p.id,'dark']);});
+      var i=0;for(var k=0;k<seq.length;k++){if(seq[k][0]===id&&seq[k][1]===mode){i=k;break;}}
+      var n=seq[(i+(d||1)+seq.length)%seq.length];this.set(n[0],n[1]);return n;
+    },
+    on:function(f){subs.push(f);},
+    paintOnly:paint
+  };
+})();
+</script>
+<title>Safety Training Card Manager</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%BA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<style>
+  :root{
+    --navy:#0f2942; --navy-2:#1c4269; --navy-deep:#081826;
+    --amber:#f2a53d; --amber-dark:#c17f1c; --amber-light:#fdf1de;
+    --bg:#eef1f6; --card-bg:#fff;
+    --border:#dde3ec; --border-soft:#e9edf3;
+    --text:#1c2531; --muted:#67748a;
+    --danger:#d6483f; --danger-dark:#ad3830; --danger-light:#fbe6e4;
+    --success:#1f8a4c; --success-dark:#166638; --success-light:#e1f4e9;
+    --font-display:'Oswald',"Segoe UI",Arial,sans-serif;
+    --font-body:'Inter',"Segoe UI",Arial,sans-serif;
+    --stripe:repeating-linear-gradient(45deg,var(--amber) 0 12px,var(--navy-2) 12px 24px);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--font-body);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;}
+  body::before{content:'';display:block;height:5px;background:var(--stripe);}
+  ::selection{background:var(--amber-light);color:var(--navy-deep);}
+  ::-webkit-scrollbar{width:10px;height:10px;} ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:#c3ccd9;border-radius:10px;} ::-webkit-scrollbar-thumb:hover{background:#a9b4c4;}
+
+  header{background:linear-gradient(135deg,var(--navy),var(--navy-deep));color:#fff;padding:18px 26px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;box-shadow:0 2px 10px rgba(8,24,38,.25);position:relative;z-index:60;}
+  header .brand{display:flex;align-items:center;gap:12px;}
+  header .brand-icon{width:38px;height:38px;border-radius:9px;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.25);}
+  header h1{margin:0;font-family:var(--font-display);font-weight:600;font-size:20px;letter-spacing:.3px;text-transform:uppercase;}
+  header .sub{font-size:12px;opacity:.75;margin-top:1px;}
+
+  nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 26px;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;box-shadow:0 1px 0 rgba(15,41,66,.03);}
+  nav button{background:var(--bg);border:1px solid var(--border);color:var(--navy);padding:9px 16px;border-radius:20px;cursor:pointer;font-size:13px;font-weight:600;transition:.15s ease;}
+  nav button:hover{background:var(--amber-light);border-color:var(--amber);color:var(--amber-dark);}
+  nav button.active{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(15,41,66,.3);}
+
+  main{padding:22px 26px 60px;max-width:1150px;margin:0 auto;}
+  .panel{display:none;} .panel.active{display:block;animation:fadeIn .2s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  .card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 1px 2px rgba(15,41,66,.04),0 8px 20px -12px rgba(15,41,66,.12);}
+  .card h2{margin-top:0;font-family:var(--font-display);font-weight:600;font-size:16px;letter-spacing:.3px;text-transform:uppercase;color:var(--navy);border-bottom:2px solid var(--border-soft);padding-bottom:10px;}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;} @media(max-width:680px){.grid2{grid-template-columns:1fr;}}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;} @media(max-width:900px){.grid4{grid-template-columns:repeat(2,1fr);}} @media(max-width:520px){.grid4{grid-template-columns:1fr;}}
+
+  label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px;}
+  input[type=text],input[type=date],input[type=password],select{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:var(--font-body);background:#fff;color:var(--text);transition:.15s ease;}
+  input[type=text]:focus,input[type=date]:focus,input[type=password]:focus,select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(242,165,61,.22);}
+  .field{margin-bottom:13px;}
+  .sign-toggle{display:inline-flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;user-select:none;background:#fff;color:var(--success-dark);border:1.5px solid var(--border);transition:.15s ease;}
+  .sign-toggle:hover{border-color:var(--amber);background:var(--amber-light);}
+  .sign-toggle.is-done{background:var(--success-light);border-color:var(--success);}
+  .sign-toggle.readonly{cursor:default;}
+  .sign-toggle:focus-visible,.photo-box:focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
+  .sign-toggle.readonly:hover{border-color:var(--border);background:#fff;}
+  .sign-toggle.readonly.is-done:hover{background:var(--success-light);border-color:var(--success);}
+
+  .photo-box{width:120px;height:120px;border:2px dashed var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;color:var(--muted);cursor:pointer;overflow:hidden;background:var(--bg);margin-bottom:10px;transition:.15s ease;}
+  .photo-box:hover{border-color:var(--amber);color:var(--amber-dark);background:var(--amber-light);}
+  .photo-box img{width:100%;height:100%;object-fit:cover;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{border:1px solid var(--border-soft);padding:8px 9px;text-align:left;vertical-align:middle;}
+  thead th{background:var(--navy);color:#fff;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
+  tbody tr:nth-child(even){background:#f7f9fb;} tbody tr:hover{background:var(--amber-light);}
+  .hindi{font-size:11px;color:var(--muted);display:block;}
+  .table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .table-wrap>table{min-width:720px;}
+  #panelNew.view-mode #addModuleFromCardBtn,#panelNew.view-mode .module-table th:last-child,#panelNew.view-mode .module-table td:last-child{display:none;}
+
+  .btn{border:none;padding:9px 17px;border-radius:8px;font-size:13px;font-weight:700;font-family:var(--font-body);cursor:pointer;transition:.15s ease;box-shadow:0 1px 2px rgba(15,41,66,.08);}
+  .btn:hover{transform:translateY(-1px);} .btn:active{transform:translateY(0);}
+  .btn-primary{background:var(--navy);color:#fff;} .btn-primary:hover{background:var(--navy-2);box-shadow:0 4px 10px rgba(15,41,66,.3);}
+  .btn-success{background:var(--success);color:#fff;} .btn-success:hover{background:var(--success-dark);box-shadow:0 4px 10px rgba(31,138,76,.3);}
+  .btn-danger{background:var(--danger);color:#fff;} .btn-danger:hover{background:var(--danger-dark);box-shadow:0 4px 10px rgba(214,72,63,.3);}
+  .btn-outline{background:#fff;color:var(--navy);border:1.5px solid var(--border);} .btn-outline:hover{background:var(--amber-light);border-color:var(--amber);color:var(--amber-dark);}
+  .btn-sm{padding:6px 12px;font-size:12px;}
+
+  .row-actions{display:flex;gap:6px;flex-wrap:wrap;}
+  .toolbar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center;}
+  .search-box{flex:1;min-width:220px;}
+  .adv-search{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;}
+  .adv-search h3{margin:0 0 10px;font-family:var(--font-display);font-size:13px;text-transform:uppercase;letter-spacing:.3px;color:var(--navy);}
+  .empty-state{text-align:center;color:var(--muted);padding:44px 10px;font-size:14px;}
+
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+  .badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;}
+  .badge-complete{background:var(--success-light);color:var(--success-dark);}
+  .badge-partial{background:var(--amber-light);color:var(--amber-dark);}
+  .badge-none{background:var(--danger-light);color:var(--danger-dark);}
+  .module-table th:nth-child(1){width:36px;} .module-table th:nth-child(2){width:30%;}
+
+  #toast{position:fixed;bottom:24px;right:24px;background:var(--navy-deep);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;z-index:3000;box-shadow:0 8px 24px rgba(0,0,0,.25);border-left:4px solid var(--amber);}
+  #toast.show{opacity:1;transform:translateY(0);}
+
+  .mode-banner{padding:9px 14px;border-radius:8px;font-size:13px;font-weight:700;margin-bottom:12px;border-left:5px solid;}
+  .mode-banner.mode-new{background:#e8f1fa;border-color:#2b6cb0;color:#1a4d80;}
+  .mode-banner.mode-edit{background:#fff5df;border-color:var(--amber);color:#7a5200;}
+  .mode-banner.mode-view{background:#eef0f2;border-color:#8a96a3;color:#4a5560;}
+  .step-list{margin:0;padding-left:0;list-style:none;counter-reset:st;}
+  .step-list li{counter-increment:st;position:relative;padding:10px 12px 10px 48px;margin-bottom:8px;background:#f6f8fa;border-radius:8px;font-size:13.5px;line-height:1.55;}
+  .step-list li::before{content:counter(st);position:absolute;left:12px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;}
+  .code-box{width:100%;height:230px;font-family:Consolas,Menlo,monospace;font-size:12px;line-height:1.45;border:1px solid var(--border,#cfd6dd);border-radius:8px;padding:10px;background:#0f1b27;color:#d6e4f0;resize:vertical;box-sizing:border-box;white-space:pre;overflow:auto;}
+  .sync-stats{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;}
+  .sync-stat{background:#f1f5f9;border-radius:8px;padding:8px 14px;font-size:12.5px;}
+  .sync-stat b{display:block;font-size:17px;color:var(--navy);}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+  #adminBtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-body);transition:.15s ease;}
+  #adminBtn:hover{background:rgba(255,255,255,.22);}
+  #adminBtn.on{background:var(--success);border-color:var(--success);}
+  .modal-back{position:fixed;inset:0;background:rgba(8,24,38,.55);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px;}
+  .modal-box{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.35);border-top:5px solid var(--amber);}
+  .modal-box h3{margin:0 0 8px;font-family:var(--font-display);font-size:18px;text-transform:uppercase;color:var(--navy);letter-spacing:.3px;}
+  #moduleTableBody input[data-locked="1"][readonly]{background:#f3f5f8;cursor:not-allowed;}
+  #moduleTableBody .mDate.is-empty:not(:focus){color:transparent;}
+  #moduleTableBody .mDate.is-empty:not(:focus)::-webkit-calendar-picker-indicator{opacity:0;}
+  #loginGate{position:fixed;inset:0;z-index:2000;background:linear-gradient(135deg,var(--navy),var(--navy-deep));display:flex;align-items:center;justify-content:center;padding:16px;}
+  .login-box{max-width:380px;}
+  .role-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;}
+  .role-btn{background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:10px;padding:10px 8px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font-body);transition:.15s ease;line-height:1.3;}
+  .role-btn small{display:block;font-size:10.5px;font-weight:500;color:var(--muted);margin-top:3px;}
+  .role-btn:hover{border-color:var(--amber);}
+  .role-btn.active{border-color:var(--amber);background:var(--amber-light);color:var(--navy-deep);}
+  .role-btn.active small{color:var(--amber-dark);}
+  #loginErr{color:var(--danger-dark);font-size:12.5px;font-weight:600;min-height:18px;margin-top:6px;}
+  @media print{#loginGate{display:none!important;}}
+  #adminErr{color:var(--danger-dark);font-size:12.5px;font-weight:600;min-height:18px;margin-top:6px;}
+  .form-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:-6px;margin-bottom:14px;line-height:1.5;}
+
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+  .stat{background:#fff;border:1px solid var(--border);border-left:4px solid var(--navy);border-radius:10px;padding:9px 16px;font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.2px;box-shadow:0 1px 2px rgba(15,41,66,.04);}
+  .stat b{font-family:var(--font-display);color:var(--navy);font-size:19px;font-weight:600;display:block;text-transform:none;letter-spacing:0;margin-bottom:1px;}
+
+   /* ---------- PRINT: SAFETY TRAINING CARD ---------- */
+   @page{size:A4 portrait;margin:6mm;}
+   #printArea{width:198mm;padding:0;margin:0;font-family:var(--font-body);}
+   @media screen{#printArea{position:absolute;left:-10000px;top:0;}}
+   @media print{
+     body::before{display:none!important;}
+     html,body{width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important;}
+     body>*:not(#printArea){display:none!important;}
+     #printArea{position:static!important;width:198mm;margin:0;padding:0;}
+     *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+     .pt-modules tr{break-inside:avoid;page-break-inside:avoid;}
+     .pt-card-page{break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid;}
+     .pt-card-page:last-child{break-after:auto;page-break-after:auto;}
+   }
+
+   .pt-card{border:1.5px solid var(--navy);border-radius:12px;overflow:hidden;background:#fff;}
+   .pt-stripe{height:5px;background:var(--stripe);}
+   .pt-header{background:linear-gradient(120deg,var(--navy),var(--navy-2));color:#fff;padding:12px 18px;display:flex;align-items:center;gap:13px;}
+   .pt-header-icon{width:36px;height:36px;border-radius:9px;background:var(--amber);color:var(--navy-deep);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none;}
+   .pt-title{font-family:var(--font-display);font-weight:600;font-size:21px;letter-spacing:.7px;text-transform:uppercase;margin:0;}
+   .pt-subtitle{font-size:11px;letter-spacing:.3px;opacity:.85;margin-top:2px;}
+
+   .pt-info-wrap{display:flex;gap:16px;padding:13px 18px;border-bottom:1.5px solid var(--navy);align-items:center;}
+   .pt-photo-col{flex:0 0 104px;width:104px;}
+   .pt-photo-col img{width:104px;height:122px;object-fit:cover;border-radius:9px;border:1.5px solid var(--navy);display:none;}
+   .pt-photo-placeholder{width:104px;height:122px;border-radius:9px;border:1.5px dashed #b7c0cd;display:flex;align-items:center;justify-content:center;font-size:10.5px;color:#9aa7b6;text-align:center;padding:4px;line-height:1.3;}
+   .pt-info-grid{flex:1;display:flex;flex-direction:column;gap:9px;min-width:0;}
+   .pt-field-row{align-items:flex-start;}
+   .pt-field-name .pt-value{font-size:18.5px;}
+   .pt-field-row{display:flex;gap:24px;}
+   .pt-field{flex:1;min-width:0;}
+   .pt-label{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700;}
+   .pt-value{display:block;font-size:14px;font-weight:700;color:var(--text);margin-top:2px;font-family:var(--font-body);white-space:normal;overflow:visible;overflow-wrap:anywhere;word-break:break-word;line-height:1.25;}
+
+   .pt-modules{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed;}
+   .pt-modules th,.pt-modules td{border:1px solid #c7d0dc;padding:4.5px 6px;word-wrap:break-word;line-height:1.22;}
+   .pt-modules thead th{background:var(--navy);color:#fff;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.2px;padding:7px 6px;}
+   .pt-modules tbody tr:nth-child(even){background:#f4f7fa;}
+   .pt-modules th:nth-child(1),.pt-modules td:nth-child(1){width:28px;text-align:center;color:var(--navy);font-weight:700;}
+   .pt-modules th:nth-child(2),.pt-modules td:nth-child(2){width:31%;}
+   .pt-modules th:nth-child(3),.pt-modules td:nth-child(3){width:14%;height:22px;}
+   .pt-modules th:nth-child(4),.pt-modules td:nth-child(4){width:18%;height:22px;}
+   .pt-modules th:nth-child(5),.pt-modules td:nth-child(5){width:14%;height:22px;text-align:center;}
+   .pt-modules th:nth-child(6),.pt-modules td:nth-child(6){width:14%;height:22px;text-align:center;}
+  .pt-modules .hindi{font-size:9.5px;color:#4a5668;line-height:1.2;margin-top:1px;font-family:'Nirmala UI','Mangal','Noto Sans Devanagari','Segoe UI',Arial,sans-serif;}
+  .modHi{font-family:'Nirmala UI','Mangal','Noto Sans Devanagari','Segoe UI',Arial,sans-serif;min-width:200px;}
+  .module-table .hindi,#modMgrBody .hindi{font-family:'Nirmala UI','Mangal','Noto Sans Devanagari','Segoe UI',Arial,sans-serif;}
+  .pt-hide-print{}
+  @media print{ .pt-hide-print{display:none!important;} }
+/* ===== Modern / interactive layer ===== */
+html{scroll-behavior:smooth}
+
+.panel.active{animation:panelIn .35s ease both}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{border-radius:16px;transition:box-shadow .25s,transform .25s}
+#folderCards .card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(8,24,38,.16)}
+.btn{transition:transform .15s,box-shadow .2s,filter .2s,background .2s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 14px rgba(8,24,38,.18);filter:brightness(1.05)}
+.btn:active:not(:disabled){transform:translateY(0) scale(.97)}
+.nav-btn{transition:transform .15s,background .2s,box-shadow .2s}
+.nav-btn:hover{transform:translateY(-1px)}
+input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px rgba(242,165,61,.35);border-color:var(--amber)!important;transition:box-shadow .2s}
+.panel tbody tr{transition:background .15s}
+.panel tbody tr:hover{background:var(--amber-light)!important}
+.stat{transition:transform .2s,box-shadow .2s}.stat:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(8,24,38,.12)}
+.mini-bar{height:5px;border-radius:5px;background:var(--border);margin-top:5px;overflow:hidden;min-width:60px}
+.mini-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--success));border-radius:5px;transition:width .6s ease}
+.sign-toggle{transition:transform .15s,background .2s}.sign-toggle:hover{transform:scale(1.12)}
+.folder-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+#toast{transition:opacity .3s,transform .3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+nav #adminBtn{background:var(--amber-light);color:var(--navy);border:1.5px solid var(--amber);padding:9px 16px;border-radius:10px;font-size:13px;font-weight:700}
+nav #adminBtn:hover{background:var(--amber);color:var(--navy-deep);transform:translateY(-1px)}
+nav #adminBtn.on{background:var(--success);border-color:var(--success);color:#fff}
+
+/* ===== MODERN UI LAYER (screen only; print untouched) ===== */
+@media screen{
+:root{--radius:16px;--glow:0 10px 30px -12px rgba(15,41,66,.35)}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(1200px 500px at 85% -10%,rgba(242,165,61,.12),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(28,66,105,.10),transparent 60%),var(--bg);background-attachment:fixed}
+header{background:linear-gradient(120deg,var(--navy-deep),var(--navy) 55%,var(--navy-2));position:relative;overflow:hidden}
+header::after{content:'';position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(242,165,61,.35),transparent 70%);pointer-events:none}
+header .brand-icon{animation:floaty 3.5s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-3px) rotate(-4deg)}}
+nav{background:rgba(255,255,255,.78);-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px)}
+nav button{border-radius:999px}
+nav button.active{background:linear-gradient(135deg,var(--navy),var(--navy-2))}
+.card{border-radius:var(--radius);border:1px solid color-mix(in srgb,var(--border) 70%,transparent)}
+.card:hover{box-shadow:var(--glow)}
+.panel.active .card,#panelDashboard.active .stat{animation:riseIn .5s cubic-bezier(.2,.8,.2,1) backwards}
+.panel.active .card:nth-child(2),.panel.active .stat:nth-child(2){animation-delay:.06s}
+.panel.active .card:nth-child(3),.panel.active .stat:nth-child(3){animation-delay:.12s}
+.panel.active .card:nth-child(4),.panel.active .stat:nth-child(4){animation-delay:.18s}
+.panel.active .stat:nth-child(5){animation-delay:.24s}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.btn{border-radius:10px;position:relative;overflow:hidden}
+.btn-primary{background:linear-gradient(135deg,var(--navy),var(--navy-2))}
+.btn-success{background:linear-gradient(135deg,var(--success),#26a35c)}
+.btn-danger{background:linear-gradient(135deg,var(--danger),#e8645b)}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out;pointer-events:none}
+@keyframes rip{to{transform:scale(3.2);opacity:0}}
+input[type=text],input[type=date],input[type=password],select{border-radius:10px}
+.stat{border-radius:14px;border-left-width:0;border-top:4px solid var(--amber);padding:12px 20px;min-width:120px;cursor:default}
+.stat b{font-size:26px}
+.panel tbody tr{border-left:3px solid transparent}
+.panel tbody tr:hover{border-left-color:var(--amber)}
+.badge{box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--navy) 35%,transparent);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+#themeBtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;position:relative;z-index:2;transition:.2s}
+#themeBtn:hover{background:rgba(255,255,255,.28);transform:scale(1.05)}
+#toTop{position:fixed;left:22px;bottom:24px;width:44px;height:44px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--amber),var(--amber-dark));color:#fff;font-size:20px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;transform:translateY(20px);pointer-events:none;transition:.3s;z-index:90}
+#toTop.show{opacity:1;transform:none;pointer-events:auto}
+html[data-mode=dark]{--navy:#4f86c6;--navy-2:#6a9fdc;--navy-deep:#0a1422;--bg:#0d1620;--card-bg:#16222f;--border:#2a3a4d;--border-soft:#223245;--text:#e3eaf3;--muted:#92a3ba;--amber-light:#3a2d17;--amber-dark:#f2b45c;--danger-light:#3b1f1d;--danger-dark:#ff8a82;--success-light:#16301f;--success-dark:#5fd08b;color-scheme:dark}
+html[data-mode=dark] nav{background:rgba(13,22,32,.78)}
+html[data-mode=dark] nav button,html[data-mode=dark] .btn-outline,html[data-mode=dark] .stat,html[data-mode=dark] input,html[data-mode=dark] select,html[data-mode=dark] textarea,html[data-mode=dark] .modal-box,html[data-mode=dark] #adminModal>div{background:var(--card-bg);color:var(--text)}
+html[data-mode=dark] nav button.active,html[data-mode=dark] .btn-primary{color:#fff}
+html[data-mode=dark] nav button.active{background:linear-gradient(135deg,#2f5f9a,var(--navy))}
+html[data-mode=dark] tbody tr:nth-child(even){background:rgba(255,255,255,.03)}
+html[data-mode=dark] .card h2,html[data-mode=dark] .stat b{color:#e8eef7}
+html[data-mode=dark] #moduleTableBody input[data-locked="1"][readonly]{background:#1d2b3b;color:var(--muted)}
+html[data-mode=dark] .sign-toggle{background:var(--card-bg);color:var(--success-dark)}
+html[data-mode=dark] .sign-toggle:hover{background:var(--amber-light)}
+html[data-mode=dark] .sign-toggle.is-done,html[data-mode=dark] .sign-toggle.is-done:hover{background:var(--success-light);border-color:var(--success)}
+html[data-mode=dark] .sign-toggle.readonly:hover{background:var(--card-bg);border-color:var(--border)}
+html[data-mode=dark] .sign-toggle.readonly.is-done:hover{background:var(--success-light);border-color:var(--success)}
+}
+@media (prefers-reduced-motion:reduce){.panel.active .card,.panel.active .stat,header .brand-icon{animation:none!important}}
+
+/* ===== MODERN UI LAYER ===== */
+:root{--r:16px;--shadow:0 1px 2px rgba(15,41,66,.05),0 12px 32px -14px rgba(15,41,66,.22);--ring:0 0 0 4px rgba(242,165,61,.25);}
+body{background:radial-gradient(1200px 500px at 85% -10%,rgba(242,165,61,.10),transparent 60%),radial-gradient(900px 500px at -10% 0,rgba(28,66,105,.10),transparent 55%),var(--bg);background-attachment:fixed;}
+header{background:linear-gradient(120deg,var(--navy) 0%,var(--navy-2) 60%,var(--navy-deep) 100%);box-shadow:0 8px 30px -10px rgba(8,24,38,.55);}
+header .brand-icon{border-radius:12px;box-shadow:0 6px 16px -4px rgba(242,165,61,.6);}
+nav{background:rgba(255,255,255,.78);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid rgba(15,41,66,.08);gap:6px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;}
+nav::-webkit-scrollbar{display:none;}
+nav button{white-space:nowrap;border-radius:999px;border-color:transparent;background:transparent;padding:9px 16px;}
+nav button:hover{background:var(--amber-light);}
+nav button.active{background:linear-gradient(135deg,var(--navy),var(--navy-2));box-shadow:0 6px 16px -6px rgba(15,41,66,.55);}
+nav #adminBtn{margin-left:auto;border-radius:999px;}
+.card{border-radius:var(--r);box-shadow:var(--shadow);border:1px solid rgba(15,41,66,.06);transition:box-shadow .2s ease,transform .2s ease;}
+.card h2{border-bottom:0;padding-bottom:0;display:flex;align-items:center;gap:8px;}
+.card h2::after{content:'';flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--amber),transparent);}
+.btn{border-radius:12px;font-weight:700;letter-spacing:.2px;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease;}
+.btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.05);}
+.btn:active:not(:disabled){transform:translateY(0) scale(.98);}
+.btn-primary{background:linear-gradient(135deg,var(--navy-2),var(--navy));box-shadow:0 8px 18px -8px rgba(15,41,66,.6);}
+.btn-success{box-shadow:0 8px 18px -8px rgba(31,138,76,.6);}
+.btn-danger{box-shadow:0 8px 18px -8px rgba(214,72,63,.6);}
+input[type=text],input[type=date],input[type=password],select,textarea{border-radius:12px;border-width:1.5px;transition:border-color .15s,box-shadow .15s;}
+input:focus,select:focus,textarea:focus{box-shadow:var(--ring)!important;border-color:var(--amber)!important;}
+table{border-collapse:separate;border-spacing:0;}
+thead th{position:sticky;top:0;background:var(--navy);color:#fff;z-index:2;}
+tbody tr{transition:background .12s ease;}
+tbody tr:hover{background:rgba(242,165,61,.08);}
+.modal-box{border-radius:20px;border-top:0;box-shadow:0 30px 70px -15px rgba(0,0,0,.5);animation:pop .22s ease;}
+.modal-back{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97);}to{opacity:1;transform:none;}}
+#loginGate{background:radial-gradient(700px 400px at 20% 10%,rgba(242,165,61,.35),transparent 60%),radial-gradient(800px 500px at 90% 90%,rgba(28,66,105,.9),transparent 60%),linear-gradient(135deg,var(--navy-deep),var(--navy));}
+.login-box{padding:28px;}
+.role-btn{border-radius:14px;padding:14px 8px;}
+.role-btn.active{box-shadow:0 8px 20px -10px rgba(242,165,61,.9);}
+#toast,.toast{border-radius:14px!important;backdrop-filter:blur(8px);}
+@media(max-width:680px){main{padding:16px 12px 60px;}header{padding:14px 16px;}nav{padding:10px 12px;}.card{padding:16px;}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+@media print{body{background:#fff!important;}nav,header{backdrop-filter:none!important;}}
+/* ===== GLOSSY MODERN THEME ===== */
+@media screen{
+:root{
+  --g-glass:rgba(255,255,255,.62);--g-glass-b:rgba(255,255,255,.7);--g-line:rgba(15,41,66,.08);
+  --g-shine:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.08) 48%,rgba(255,255,255,0) 50%);
+  --g-sh:0 1px 0 rgba(255,255,255,.8) inset,0 18px 40px -18px rgba(15,41,66,.35),0 2px 6px rgba(15,41,66,.06);
+}
+body{background:
+  radial-gradient(900px 520px at 90% -8%,rgba(242,165,61,.28),transparent 60%),
+  radial-gradient(800px 560px at -8% 8%,rgba(60,120,200,.22),transparent 60%),
+  radial-gradient(700px 500px at 50% 112%,rgba(120,90,220,.14),transparent 60%),#eaf0f8;background-attachment:fixed}
+body::before{height:4px;background:linear-gradient(90deg,#f2a53d,#ffd27a,#4f86c6,#1c4269)}
+/* header: deep glossy glass */
+header{background:linear-gradient(135deg,#0b2038 0%,#16406a 55%,#2563a8 100%);border-bottom:1px solid rgba(255,255,255,.12);box-shadow:0 14px 40px -14px rgba(8,24,38,.6)}
+header::before{content:'';position:absolute;inset:0 0 50% 0;background:var(--g-shine);pointer-events:none}
+header h1{text-shadow:0 2px 10px rgba(0,0,0,.35)}
+header .brand-icon{background:linear-gradient(145deg,#ffd27a,#f2a53d 60%,#d98a1a);box-shadow:0 8px 20px -6px rgba(242,165,61,.8),inset 0 1px 0 rgba(255,255,255,.7)}
+/* nav: floating glass pill bar */
+nav{margin:14px auto 0;max-width:1150px;width:calc(100% - 32px);top:10px;border-radius:999px;padding:7px 8px;background:var(--g-glass);border:1px solid var(--g-glass-b);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:var(--g-sh)}
+nav button{padding:9px 18px;font-weight:700;color:#24415f}
+nav button:hover{background:rgba(255,255,255,.75);color:var(--navy);box-shadow:0 4px 12px -6px rgba(15,41,66,.3)}
+nav button.active{color:#fff;background:linear-gradient(180deg,#2a6db5,#143c68);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px rgba(20,60,104,.8)}
+nav #adminBtn{background:linear-gradient(180deg,#ffe2a8,#f2a53d);border:1px solid rgba(255,255,255,.6);color:#3b2a08;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 6px 14px -6px rgba(242,165,61,.8)}
+nav #adminBtn.on{background:linear-gradient(180deg,#3fc57e,#1f8a4c);color:#fff}
+main{padding-top:20px}
+/* glass cards with glossy top edge */
+.card{position:relative;background:var(--g-glass);border:1px solid var(--g-glass-b);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:22px;box-shadow:var(--g-sh);overflow:hidden}
+.card::before{content:'';position:absolute;left:0;right:0;top:0;height:46%;background:var(--g-shine);pointer-events:none;opacity:.55;border-radius:22px 22px 0 0}
+.card>*{position:relative}
+.card h2{color:#10294a;font-size:15px}
+.card h2::after{background:linear-gradient(90deg,var(--amber),rgba(242,165,61,0))}
+/* glossy buttons */
+.btn{position:relative;border-radius:14px;border:1px solid rgba(255,255,255,.28);text-shadow:0 1px 1px rgba(0,0,0,.18)}
+.btn::before{content:'';position:absolute;left:2px;right:2px;top:1px;height:50%;border-radius:12px 12px 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.04));pointer-events:none}
+.btn-primary{background:linear-gradient(180deg,#2f74be,#143c68);box-shadow:0 10px 20px -10px rgba(20,60,104,.9),inset 0 -2px 0 rgba(0,0,0,.18)}
+.btn-success{background:linear-gradient(180deg,#34c27a,#1a7d45);box-shadow:0 10px 20px -10px rgba(31,138,76,.9),inset 0 -2px 0 rgba(0,0,0,.18)}
+.btn-danger{background:linear-gradient(180deg,#f0716a,#c23a31);box-shadow:0 10px 20px -10px rgba(214,72,63,.9),inset 0 -2px 0 rgba(0,0,0,.18)}
+.btn-outline{background:linear-gradient(180deg,#fff,#eef3fa);color:#143c68;border:1px solid rgba(15,41,66,.14);text-shadow:none;box-shadow:0 4px 12px -6px rgba(15,41,66,.25),inset 0 1px 0 #fff}
+.btn-outline::before{display:none}
+/* inputs */
+input[type=text],input[type=date],input[type=password],select,textarea{background:rgba(255,255,255,.85);border:1.5px solid rgba(15,41,66,.12);box-shadow:inset 0 2px 4px rgba(15,41,66,.05)}
+/* stats: glossy tiles */
+.stat{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.55));border:1px solid rgba(255,255,255,.8);border-top:4px solid var(--amber);border-radius:18px;box-shadow:var(--g-sh)}
+.stat::after{content:'';position:absolute;inset:0 0 55% 0;background:var(--g-shine);pointer-events:none}
+.stat b{background:linear-gradient(180deg,#1c4a80,#0b2038);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* tables */
+.table-wrap{border-radius:16px;border:1px solid var(--g-line);background:rgba(255,255,255,.55)}
+table{border-radius:16px}
+thead th{background:linear-gradient(180deg,#1f5290,#0f2c4f);border-color:rgba(255,255,255,.08);text-shadow:0 1px 1px rgba(0,0,0,.25)}
+thead th:first-child{border-top-left-radius:14px}thead th:last-child{border-top-right-radius:14px}
+td{border-color:rgba(15,41,66,.06)}
+tbody tr:nth-child(even){background:rgba(15,41,66,.025)}
+/* worker photos: glossy round avatars */
+.avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 6px 14px -6px rgba(15,41,66,.55),0 0 0 2px rgba(242,165,61,.55);background:#fff}
+.avatar-empty{font-size:20px;background:linear-gradient(145deg,#e6eef9,#cbd9ee);color:#4a6384}
+.photo-box{width:150px;height:150px;border-radius:22px;border:2px dashed rgba(15,41,66,.22);background:rgba(255,255,255,.6);box-shadow:inset 0 2px 8px rgba(15,41,66,.06),0 10px 24px -14px rgba(15,41,66,.4);font-size:12px;padding:8px}
+.photo-box img{border-radius:20px}
+.badge{backdrop-filter:blur(4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 6px -3px rgba(0,0,0,.2)}
+.mini-bar{background:rgba(15,41,66,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.mode-banner{border-radius:14px;box-shadow:0 6px 16px -10px rgba(15,41,66,.4)}
+.adv-search{background:rgba(255,255,255,.55);border-radius:16px}
+/* modals / login */
+.modal-box{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.8);border-radius:26px;box-shadow:0 40px 90px -20px rgba(0,0,0,.55),inset 0 1px 0 #fff}
+#loginGate{background:radial-gradient(700px 420px at 15% 10%,rgba(242,165,61,.5),transparent 60%),radial-gradient(900px 600px at 95% 95%,rgba(60,130,220,.7),transparent 60%),linear-gradient(135deg,#071524,#12345c)}
+.role-btn{background:linear-gradient(180deg,#fff,#eef3fa);border-radius:16px}
+.role-btn.active{background:linear-gradient(180deg,#fff4dc,#ffe2a8)}
+#toast{background:rgba(8,24,38,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#themeBtn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+@media(max-width:680px){nav{border-radius:22px;width:calc(100% - 20px)}.card{border-radius:18px}}
+/* dark mode glossy */
+html[data-mode=dark]{--g-glass:rgba(24,38,54,.6);--g-glass-b:rgba(255,255,255,.08);--g-line:rgba(255,255,255,.08);--g-shine:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 50%);--g-sh:0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px -18px rgba(0,0,0,.7)}
+html[data-mode=dark] body{background:radial-gradient(900px 520px at 90% -8%,rgba(242,165,61,.15),transparent 60%),radial-gradient(800px 560px at -8% 8%,rgba(60,120,200,.2),transparent 60%),#0a121c}
+html[data-mode=dark] nav button{color:#c9d8ec}
+html[data-mode=dark] .card h2{color:#e8eef7}
+html[data-mode=dark] .stat{background:linear-gradient(160deg,rgba(32,50,70,.9),rgba(22,34,47,.6));border-color:rgba(255,255,255,.08);border-top-color:var(--amber)}
+html[data-mode=dark] .stat b{background:linear-gradient(180deg,#fff,#9ec3f0);-webkit-background-clip:text;background-clip:text}
+html[data-mode=dark] .btn-outline{background:linear-gradient(180deg,#22344a,#182638);color:#dbe7f6;border-color:rgba(255,255,255,.1)}
+html[data-mode=dark] input,html[data-mode=dark] select,html[data-mode=dark] textarea{background:rgba(10,18,28,.6)}
+html[data-mode=dark] .modal-box{background:rgba(20,32,46,.85);border-color:rgba(255,255,255,.1)}
+html[data-mode=dark] .role-btn{background:linear-gradient(180deg,#22344a,#182638);color:#e3eaf3}
+html[data-mode=dark] .table-wrap,html[data-mode=dark] .adv-search,html[data-mode=dark] .photo-box{background:rgba(10,18,28,.4)}
+html[data-mode=dark] .avatar{border-color:#16222f}
+}
+
+
+/* ===== THEME ENGINE LAYER (20 glossy themes, driven by CSS variables set in <head>) ===== */
+@media screen{
+html[data-theme][data-mode] body{background:radial-gradient(900px 520px at 90% -8%,var(--blob1),transparent 60%),radial-gradient(800px 560px at -8% 8%,var(--blob2),transparent 60%),radial-gradient(700px 500px at 50% 112%,var(--blob3),transparent 60%),var(--bg);background-attachment:fixed;color:var(--text)}
+html[data-theme][data-mode] body::before{background:linear-gradient(90deg,var(--amber),var(--amber-2),var(--t-b),var(--t-m))}
+html[data-theme][data-mode] ::selection{background:var(--amber-light);color:var(--text)}
+html[data-theme][data-mode] header{background:linear-gradient(135deg,var(--t-d) 0%,var(--t-m) 55%,var(--t-b) 100%)}
+html[data-theme][data-mode] header .brand-icon{background:linear-gradient(145deg,var(--amber-2),var(--amber) 60%,var(--amber-3));box-shadow:0 8px 20px -6px var(--amber),inset 0 1px 0 rgba(255,255,255,.7)}
+html[data-theme][data-mode] nav button{color:var(--nav-ink)}
+html[data-theme][data-mode] nav button:hover{background:var(--hover-bg);color:var(--h2)}
+html[data-theme][data-mode] nav button.active{color:#fff;background:linear-gradient(180deg,var(--t-b),var(--t-m));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px var(--shadow-c)}
+html[data-theme][data-mode] nav #adminBtn{background:linear-gradient(180deg,var(--amber-2),var(--amber));color:#2b1d04}
+html[data-theme][data-mode] nav #adminBtn.on{background:linear-gradient(180deg,#3fc57e,#1f8a4c);color:#fff}
+html[data-theme][data-mode] .card h2{color:var(--h2)}
+html[data-theme][data-mode] .btn-primary{background:linear-gradient(180deg,var(--t-b),var(--t-m));box-shadow:0 10px 20px -10px var(--shadow-c),inset 0 -2px 0 rgba(0,0,0,.18);color:#fff}
+html[data-theme][data-mode] .btn-outline{background:linear-gradient(180deg,var(--card-bg),var(--card-hi));color:var(--btn-ink);border-color:var(--border)}
+html[data-theme][data-mode] .btn-outline:hover{background:var(--amber-light);border-color:var(--amber);color:var(--amber-dark)}
+html[data-theme][data-mode] thead th{background:linear-gradient(180deg,var(--t-b),var(--t-d));color:#fff}
+html[data-theme][data-mode] .stat{background:linear-gradient(160deg,color-mix(in srgb,var(--card-bg) 90%,transparent),color-mix(in srgb,var(--card-bg) 55%,transparent));border-color:var(--g-glass-b);border-top-color:var(--amber)}
+html[data-theme][data-mode] .stat b{background:linear-gradient(180deg,var(--stat-g1),var(--stat-g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme][data-mode] .stat b.s-ok{background:linear-gradient(180deg,var(--success-dark),var(--success));-webkit-background-clip:text;background-clip:text}
+html[data-theme][data-mode] .stat b.s-warn{background:linear-gradient(180deg,#f0b43e,#b87512);-webkit-background-clip:text;background-clip:text}
+html[data-mode=dark] .stat b.s-warn{background:linear-gradient(180deg,#ffd98a,#e8a93a);-webkit-background-clip:text;background-clip:text}
+/* status colours stay amber / green / red in every theme */
+html[data-theme][data-mode] .badge-partial{background:#fdf1de;color:#8a5a0c}
+html[data-mode=dark] .badge-partial{background:#3a2d17;color:#f2b45c}
+/* filter dropdowns sit in one row instead of stretching full width */
+.toolbar select{width:auto;min-width:150px;flex:0 1 190px}
+html[data-theme][data-mode] .stat b.s-bad{background:linear-gradient(180deg,var(--danger),var(--danger-dark));-webkit-background-clip:text;background-clip:text}
+html[data-theme][data-mode] :is(input[type=text],input[type=date],input[type=password],select,textarea){background:var(--input-bg);color:var(--text);border-color:var(--border)}
+html[data-theme][data-mode] .table-wrap,html[data-theme][data-mode] .adv-search,html[data-theme][data-mode] .photo-box{background:var(--wrap-bg)}
+html[data-theme][data-mode] .modal-box{background:var(--modal-bg);color:var(--text)}
+html[data-theme][data-mode] #toast{background:var(--toast-bg)}
+html[data-theme][data-mode] tbody tr:nth-child(even){background:color-mix(in srgb,var(--text) 3%,transparent)}
+html[data-theme][data-mode] #moduleTableBody input[data-locked="1"][readonly]{background:var(--card-hi);color:var(--muted)}
+html[data-theme][data-mode] #toTop{background:linear-gradient(135deg,var(--amber),var(--amber-3))}
+html[data-mode=dark] .mode-banner.mode-new{background:hsl(210 50% 18%);color:#a9cdf5}
+html[data-mode=dark] .mode-banner.mode-edit{background:hsl(38 55% 18%);color:#f3cf8a}
+html[data-mode=dark] .mode-banner.mode-view{background:hsl(215 10% 18%);color:#b8c2cf}
+html[data-mode=dark] .sync-stat,html[data-mode=dark] .step-list li{background:var(--card-hi)}
+html[data-mode=dark] .avatar-empty{background:linear-gradient(145deg,var(--card-hi),var(--card-bg));color:var(--muted)}
+
+/* ---- header dock: modern light/dark switch + palette button ---- */
+#themeDock{display:flex;align-items:center;gap:10px;position:relative;z-index:2}
+.tcycle{display:inline-flex;align-items:center;gap:9px;padding:6px 14px 6px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.1));color:#fff;font:700 13px var(--font-body);cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 18px -10px rgba(0,0,0,.5);transition:transform .15s,background .2s}
+.tcycle:hover{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.16));transform:translateY(-1px)}
+.tcycle:active{transform:scale(.97)}
+.tcycle.spin .tc-ico{animation:tcSpin .5s cubic-bezier(.3,1.3,.5,1)}
+@keyframes tcSpin{to{transform:rotate(180deg)}}
+.pdot{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--amber-2),var(--amber) 45%,var(--t-b));box-shadow:0 0 0 2px rgba(255,255,255,.85),0 3px 8px rgba(0,0,0,.3)}
+.tcycle:focus-visible,.lg-theme:focus-visible,.lg-role:focus-visible,.lg-submit:focus-visible,#loginEye:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.lg-theme.spin svg{animation:tcSpin .5s cubic-bezier(.3,1.3,.5,1)}
+@media(max-width:520px){#paletteName{display:none}.tcycle{padding:6px 10px 6px 7px}}
+
+/* ---- modern login ---- */
+#loginGate{background:linear-gradient(135deg,var(--t-d) 0%,var(--t-m) 130%);overflow:auto;padding:20px}
+#loginGate::before,#loginGate::after{content:'';position:fixed;width:560px;height:560px;border-radius:50%;filter:blur(80px);opacity:.5;pointer-events:none;animation:lgDrift 20s ease-in-out infinite alternate}
+#loginGate::before{background:var(--amber);top:-200px;left:-160px}
+#loginGate::after{background:var(--t-b);right:-180px;bottom:-220px;animation-delay:-8s}
+@keyframes lgDrift{to{transform:translate(70px,50px) scale(1.12)}}
+.lg-card{position:relative;z-index:1;margin:auto;width:100%;max-width:420px;padding:30px 28px 26px;border-radius:28px;overflow:hidden;background:color-mix(in srgb,var(--card-bg) 88%,transparent);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--g-glass-b);box-shadow:0 40px 90px -24px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.4);color:var(--text);animation:lgIn .6s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes lgIn{from{opacity:0;transform:translateY(22px) scale(.97)}}
+.lg-card.shake{animation:lgShake .42s}
+@keyframes lgShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lg-stripe{position:absolute;left:0;right:0;top:0;height:6px;background:var(--stripe)}
+.lg-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.lg-brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--muted)}
+.lg-logo{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;font-size:17px;background:linear-gradient(145deg,var(--amber-2),var(--amber) 60%,var(--amber-3));box-shadow:0 8px 18px -8px var(--amber),inset 0 1px 0 rgba(255,255,255,.7)}
+.lg-theme{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:linear-gradient(180deg,var(--card-bg),var(--card-hi));color:var(--navy);cursor:pointer;transition:transform .2s}
+.lg-theme:hover{transform:rotate(-12deg) scale(1.06)}
+.lg-card h1{margin:0;font-family:var(--font-display);font-weight:600;font-size:34px;line-height:1.1;letter-spacing:.2px;color:var(--h2)}
+.lg-sub{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+.lg-roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 18px}
+.lg-role{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px 12px 12px;text-align:left;border-radius:18px;border:1.5px solid var(--border);background:linear-gradient(180deg,var(--card-bg),var(--card-hi));color:var(--text);font-family:var(--font-body);cursor:pointer;transition:border-color .2s,box-shadow .25s,background .25s,transform .15s}
+.lg-role:hover{transform:translateY(-2px)}
+.lg-role b{font-size:15px;font-weight:700}
+.lg-role small{font-size:11.5px;line-height:1.4;color:var(--muted)}
+.lg-ico{display:grid;place-items:center;width:36px;height:36px;margin-bottom:6px;border-radius:12px;background:var(--card-hi);color:var(--navy);transition:background .25s,color .25s}
+.lg-tick{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--amber);color:#2b1d04;opacity:0;transform:scale(.4);transition:opacity .2s,transform .3s cubic-bezier(.3,1.5,.5,1)}
+.lg-role.active{border-color:var(--amber);background:linear-gradient(180deg,var(--amber-light),var(--card-bg));box-shadow:0 14px 26px -14px var(--amber)}
+.lg-role.active .lg-ico{background:linear-gradient(145deg,var(--amber-2),var(--amber));color:#2b1d04}
+.lg-role.active .lg-tick{opacity:1;transform:none}
+.lg-label{display:block;margin:0 0 7px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)}
+.lg-field{display:flex;align-items:center;gap:10px;height:52px;padding:0 6px 0 14px;border-radius:15px;border:1.5px solid var(--border);background:var(--input-bg);color:var(--muted);transition:border-color .2s,box-shadow .2s}
+.lg-field:focus-within{border-color:var(--amber);box-shadow:0 0 0 4px color-mix(in srgb,var(--amber) 28%,transparent);color:var(--amber-dark)}
+#loginGate .lg-field input{flex:1;min-width:0;height:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:15px;color:var(--text)}
+#loginGate .lg-field input:focus{box-shadow:none!important;border-color:transparent!important}
+#loginEye{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer}
+#loginEye:hover{background:var(--card-hi);color:var(--text)}
+.lg-caps{margin-top:8px;font-size:12px;font-weight:600;color:var(--amber-dark)}
+#loginGate #loginErr{min-height:20px;margin-top:8px}
+.lg-submit{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;margin-top:10px;border-radius:15px;border:1px solid rgba(255,255,255,.28);background:linear-gradient(180deg,var(--t-b),var(--t-m));color:#fff;font:700 15px var(--font-body);text-shadow:0 1px 1px rgba(0,0,0,.2);cursor:pointer;box-shadow:0 16px 28px -14px var(--shadow-c),inset 0 -2px 0 rgba(0,0,0,.18);transition:transform .15s,filter .2s}
+.lg-submit::before{content:'';position:absolute;left:2px;right:2px;top:1px;height:50%;border-radius:13px 13px 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.03));pointer-events:none}
+.lg-submit:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.lg-submit:active{transform:scale(.98)}
+.lg-submit svg{transition:transform .2s}
+.lg-submit:hover svg{transform:translateX(3px)}
+@media(max-width:420px){.lg-card{padding:26px 20px 22px;border-radius:24px}.lg-roles{gap:8px}.lg-role small{font-size:11px}}
+}
+
+/* ===== MODERN PRINTED CARD (screen + print; colours follow the chosen palette) ===== */
+.pt-card{border:2px solid var(--t-m,var(--navy));border-radius:18px;background:#fff}
+.pt-stripe{height:6px;background:linear-gradient(90deg,var(--amber),var(--amber-2),var(--t-b,var(--navy-2)),var(--t-m,var(--navy)))}
+.pt-header{background:linear-gradient(120deg,var(--t-d,var(--navy)),var(--t-m,var(--navy)) 55%,var(--t-b,var(--navy-2)));padding:14px 20px;position:relative}
+.pt-header::after{content:'';position:absolute;inset:0 0 50% 0;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0));pointer-events:none}
+.pt-header-icon{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,var(--amber-2),var(--amber) 60%,var(--amber-3));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 10px rgba(0,0,0,.25)}
+.pt-title{font-size:23px;letter-spacing:.9px}
+.pt-info-wrap{border-bottom:0;padding:15px 20px;background:linear-gradient(180deg,color-mix(in srgb,var(--amber) 9%,#fff),#fff)}
+.pt-photo-col img,.pt-photo-col img[style]{border:2px solid #fff!important;border-radius:14px!important;box-shadow:0 0 0 2px var(--amber),0 6px 14px rgba(0,0,0,.18)}
+.pt-photo-placeholder{border-radius:14px;border:1.5px dashed var(--amber);background:color-mix(in srgb,var(--amber) 8%,#fff)}
+.pt-label{color:var(--t-m,var(--muted));letter-spacing:.6px}
+.pt-field-name .pt-value{font-size:20px;color:var(--t-d,var(--navy))}
+.pt-modules{border-collapse:separate;border-spacing:0}
+.pt-modules th,.pt-modules td{border:0;border-bottom:1px solid #e3e8f0;border-right:1px solid #eef1f6}
+.pt-modules th:last-child,.pt-modules td:last-child{border-right:0}
+.pt-modules thead th{background:linear-gradient(180deg,var(--t-b,var(--navy)),var(--t-d,var(--navy)));border-bottom:0;border-right:1px solid rgba(255,255,255,.15)}
+.pt-modules tbody tr:nth-child(even){background:color-mix(in srgb,var(--t-b,var(--navy)) 6%,#fff)}
+.pt-modules td:nth-child(1){color:var(--t-m,var(--navy))}
+.pt-modules td:nth-child(5),.pt-modules td:nth-child(6){color:var(--success);font-weight:800;font-size:13px}
+
+.pt-modules thead th,.pt-modules thead th:nth-child(1){color:#fff}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">🦺</div>
+    <div>
+      <h1>Safety Training Card Manager</h1>
+      <div class="sub">Worker Safety Training Records System</div>
+    </div>
+  </div>
+</header>
+
+<div id="loginGate" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
+  <div class="lg-card" id="lgCard">
+    <div class="lg-stripe"></div>
+    <div class="lg-top">
+      <div class="lg-brand"><span class="lg-logo">🦺</span><span>Safety Training Card Manager</span></div>
+      <button type="button" class="lg-theme" id="lgThemeBtn" aria-label="Change theme" title="Change theme" aria-haspopup="dialog">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <h1 id="lgTitle">Sign in</h1>
+    <p class="lg-sub">Choose how you want to work, then enter the password.</p>
+    <div class="lg-roles" id="rolePick" role="radiogroup" aria-label="Role" data-role="user">
+      <button type="button" class="lg-role active" data-role="user" role="radio" aria-checked="true">
+        <span class="lg-tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+        <span class="lg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+        <b>User</b><small>Your own username + private workspace. Others can't see it.</small>
+      </button>
+      <button type="button" class="lg-role" data-role="admin" role="radio" aria-checked="false">
+        <span class="lg-tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+        <span class="lg-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span>
+        <b>Admin</b><small>Full control: own data + every user's data.</small>
+      </button>
+    </div>
+    <div id="lgUserWrap"><label class="lg-label" for="loginUser">Username</label>
+    <div class="lg-field" style="margin-bottom:14px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <input type="text" id="loginUser" placeholder="Enter your username" autocomplete="username" autocapitalize="off" spellcheck="false">
+    </div></div>
+    <label class="lg-label" for="loginPass" id="lgPassLabel">User password</label>
+    <div class="lg-field">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <input type="password" id="loginPass" placeholder="Enter password" autocomplete="off">
+      <button type="button" id="loginEye" aria-label="Show password" title="Show password">
+        <svg id="eyeOn" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg id="eyeOff" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.7C3.9 8.4 2 12 2 12s3.6 7 10 7c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+      </button>
+    </div>
+    <div class="lg-caps" id="loginCaps" hidden>Caps Lock is on.</div>
+    <div id="loginErr" role="alert" aria-live="polite"></div>
+    <button class="lg-submit" id="loginBtn" type="button"><span>Sign in</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+</div>
+<div class="modal-back" id="adminModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="Admin approval">
+    <h3>🛡 Admin Approval</h3>
+    <div class="hint" id="adminModalMsg" style="margin-top:0">Deleting needs the admin password.</div>
+    <input type="password" id="adminPass" placeholder="Admin password" autocomplete="off">
+    <div id="adminErr"></div>
+    <div class="form-actions" style="margin-top:10px">
+      <button class="btn btn-primary" id="adminLoginBtn" type="button">Approve</button>
+      <button class="btn btn-outline" id="adminCancelBtn" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button data-panel="panelDashboard" class="nav-btn active">🏠 Dashboard</button>
+  <button data-panel="panelList" class="nav-btn">📋 View / Search</button>
+  <button data-panel="panelNew" class="nav-btn">➕ New Worker</button>
+  <button data-panel="panelModules" class="nav-btn">📚 Module Manager</button>
+  <button data-panel="panelUsers" class="nav-btn" id="navUsers" style="display:none">👥 Users</button>
+  <span id="cloudBox" style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="scopeSel" aria-label="Data store" title="Admin: choose whose data to open" style="display:none;width:auto;padding:6px 10px;font-weight:700"><option value="admin">🛡 Admin data</option></select><span id="cloudStat" hidden role="status" aria-live="polite" style="font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:var(--card-hi);color:var(--text);border:1px solid var(--border);white-space:nowrap"></span></span>
+  <button id="adminBtn" type="button" style="margin-left:0">🔒 Login</button>
+</nav>
+
+<main>
+  <!-- DASHBOARD -->
+  <div class="panel active" id="panelDashboard">
+    <div class="card">
+      <h2>Dashboard</h2>
+      <div class="stats" id="dashStats"></div>
+    </div>
+    <div class="card">
+      <h2>Folders</h2>
+      <div class="hint">Each folder keeps its own set of saved worker training cards. Click a folder to view its workers.</div>
+<div class="folder-toolbar"><button class="btn btn-primary" id="addFolderBtn" type="button">➕ New Folder</button></div>
+      <div class="grid2" id="folderCards"></div>
+    </div>
+  </div>
+
+  <!-- LIST / SEARCH -->
+  <div class="panel" id="panelList">
+    <div class="card">
+      <h2>Worker List</h2>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="🔍 Quick search across all fields...">
+        </div>
+        <select id="filterFolder">
+          <option value="">All Folders</option>
+        </select>
+        <select id="filterStatus">
+          <option value="">All Status</option>
+          <option value="complete" id="optComplete">Complete (25/25)</option>
+          <option value="partial">Partial</option>
+          <option value="none">Not Started</option>
+        </select>
+        <button class="btn btn-outline btn-sm" id="toggleAdv">⚙ Advanced Search</button>
+        <button class="btn btn-outline btn-sm" id="clearSearch">✖ Clear</button>
+        <button class="btn btn-outline btn-sm" id="exportCsvBtn">⬇ Export CSV</button>
+      </div>
+
+      <div class="adv-search" id="advSearch" style="display:none">
+        <h3>Advanced Search</h3>
+        <div class="grid4">
+          <div><label for="advFolder">Folder</label>
+            <select id="advFolder"><option value="">Any</option></select>
+          </div>
+          <div><label for="advName">Name</label><input type="text" id="advName"></div>
+          <div><label for="advClims">CLIMS ID</label><input type="text" id="advClims"></div>
+          <div><label for="advGrade">Grade</label><input type="text" id="advGrade"></div>
+          <div><label for="advAgency">Agency</label><input type="text" id="advAgency"></div>
+          <div><label for="advArea">Work Area</label><input type="text" id="advArea"></div>
+          <div><label for="advTrainer">Trainer Name</label><input type="text" id="advTrainer"></div>
+          <div><label for="advModule">Training Module</label>
+            <select id="advModule"><option value="">Any</option></select>
+          </div>
+          <div><label for="advDateFrom">Training Date From</label><input type="date" id="advDateFrom"></div>
+          <div><label for="advDateTo">Training Date To</label><input type="date" id="advDateTo"></div>
+          <div><label for="advMinDone">Min Completed Modules</label><input type="text" id="advMinDone" inputmode="numeric" placeholder="0-25"></div>
+          <div><label for="advPhoto">Has Photo</label>
+            <select id="advPhoto"><option value="">Any</option><option value="yes">Yes</option><option value="no">No</option></select>
+          </div>
+          <div><label for="advSort">Sort By</label>
+            <select id="advSort">
+              <option value="name">Name (A-Z)</option>
+              <option value="name_desc">Name (Z-A)</option>
+              <option value="clims">CLIMS ID</option>
+              <option value="progress_desc">Progress (High-Low)</option>
+              <option value="progress_asc">Progress (Low-High)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap"><table id="workerTable">
+        <thead>
+          <tr>
+            <th>Photo</th><th>Name</th><th>CLIMS ID</th>
+            <th>Folder</th><th>Grade</th><th>Agency</th><th>Work Area</th><th>Training Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="workerTableBody"></tbody>
+      </table></div>
+      <div class="empty-state" id="emptyState">No workers added yet. Click "New Worker" to add your first training card.</div>
+    </div>
+  </div>
+
+  <!-- NEW / EDIT -->
+  <div class="panel" id="panelNew">
+    <div class="card">
+      <div id="modeBanner" class="mode-banner mode-new"></div>
+      <h2 id="formTitle">New Worker Training Card</h2>
+      <input type="hidden" id="workerId">
+      <div class="grid2">
+        <div>
+          <div class="field"><label for="fFolder">Folder *</label>
+            <select id="fFolder">
+              <option value="EMD Lighting">EMD Lighting</option>
+              <option value="EMD Cable">EMD Cable</option>
+            </select>
+          </div>
+          <div class="field"><label for="fName">Name of Worker *</label><input type="text" id="fName"></div>
+          <div class="field"><label for="fClims">CLIMS ID *</label><input type="text" id="fClims"></div>
+          <div class="field"><label for="fGrade">Grade</label><input type="text" id="fGrade"></div>
+          <div class="field"><label for="fAgency">Name of Agency</label><input type="text" id="fAgency"></div>
+          <div class="field"><label for="fArea">Work Area</label><input type="text" id="fArea"></div>
+        </div>
+        <div>
+          <label>Worker Photo</label>
+          <div class="photo-box" id="photoBox" tabindex="0" role="button" aria-label="Add worker photo" onclick="document.getElementById('photoInput').click()">📷 Click to Add Worker Photo</div>
+          <button type="button" class="btn btn-outline btn-sm" id="removePhotoBtn" style="display:none;margin-bottom:10px">✖ Remove Photo</button>
+          <input type="file" id="photoInput" accept="image/*" style="display:none">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Training Modules</h2>
+      <div class="table-wrap"><table class="module-table">
+        <thead><tr><th>S.N</th><th>Training Module</th><th>Date of Training</th><th>Trainer's Name</th><th>Sign of Trainer</th><th>Sign of Worker</th><th>Action</th></tr></thead>
+        <tbody id="moduleTableBody"></tbody>
+      </table></div>
+      <div class="form-actions" style="margin-bottom:6px">
+        <button class="btn btn-primary" id="addModuleFromCardBtn" type="button">➕ Add Module</button>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-success" id="saveWorkerBtn">💾 Save Card</button>
+        <button class="btn btn-primary" id="saveStayBtn" style="display:none">💾 Save &amp; Continue Editing</button>
+        <button class="btn btn-primary" id="editFromViewBtn" style="display:none">✏ Edit This Card</button>
+        <button class="btn btn-success" id="printFromFormBtn" style="display:none">🖨 Print Card</button>
+        <button class="btn btn-outline" id="cancelFormBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANAGE MODULES -->
+  <!-- USERS (admin only) -->
+  <div class="panel" id="panelUsers">
+    <div class="card">
+      <h2>👥 User Accounts</h2>
+      <div class="hint">Every user logs in with their <b>own username + password</b> and gets a <b>separate private workspace</b>. A user never sees another user's data. As Admin you can open any user's data from the selector at the top (or with <b>Open data</b> below) and edit it with full control.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:12px 0">
+        <div style="flex:1;min-width:170px"><label for="nuName" style="font-size:12px;font-weight:700">New username</label><input type="text" id="nuName" placeholder="e.g. ramesh01" autocomplete="off" autocapitalize="off"></div>
+        <div style="flex:1;min-width:170px"><label for="nuPass" style="font-size:12px;font-weight:700">Password (min 6)</label><input type="password" id="nuPass" placeholder="Password" autocomplete="new-password"></div>
+        <button class="btn btn-primary" id="nuBtn" type="button">➕ Create User</button>
+      </div>
+      <div class="hint" id="usersLegacy" style="display:none">📦 <b>Old shared User data</b> from before separate accounts still exists. Use <b>Give old shared data</b> on one user below to move all of it to that user's account (only possible if that user has no data yet).</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Username</th><th>Created</th><th>Cards</th><th>Status</th><th style="min-width:260px">Actions</th></tr></thead>
+        <tbody id="usersBody"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panelModules">
+    <div class="card">
+      <h2>Manage Training Modules</h2>
+      <div class="hint">
+        Add, rename, reorder (↑ ↓) or delete modules here. When you click <b>Save Changes</b>, the updated module list appears on <b>every worker's card</b> (existing workers keep their data; new modules start blank). Nothing changes until you save. The <b>Hindi Meaning</b> column can be edited, or cleared with 🗑 to delete it.<br>
+        ⚠ Deleting a module also removes its date / trainer / sign data for all workers. Any change to the module list (<b>add / rename / reorder / Hindi / delete</b>) affects ALL worker cards in this workspace.
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th style="width:44px">S.N</th><th>Training Module Name</th><th style="min-width:230px">Hindi Meaning (हिंदी अर्थ)</th><th style="width:130px">Workers with data</th><th style="width:210px">Actions</th></tr></thead>
+        <tbody id="modMgrBody"></tbody>
+      </table></div>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="modAddBtn">➕ Add Module</button>
+        <button class="btn btn-success" id="modSaveBtn">💾 Save Changes</button>
+        <button class="btn btn-outline" id="modDiscardBtn">↩ Discard Changes</button>
+        <button class="btn btn-outline" id="modDefaultBtn">♻ Restore Default List</button>
+      </div>
+      <div id="modMgrInfo" class="hint" style="margin-top:12px;margin-bottom:0"></div>
+    </div>
+  </div>
+
+</main>
+
+<div id="printArea" style="display:none;">
+  <div class="pt-card">
+    <div class="pt-stripe"></div>
+    <div class="pt-header">
+      <div class="pt-header-icon">🦺</div>
+      <div>
+        <p class="pt-title">Safety Training Card</p>
+        <div class="pt-subtitle pt-hide-print">Worker Safety Training Record &nbsp;•&nbsp; <span id="pFolder"></span></div>
+      </div>
+    </div>
+    <div class="pt-info-wrap">
+      <div class="pt-photo-col">
+        <img id="pPhoto" src="" alt="Worker photo">
+        <div class="pt-photo-placeholder" id="pPhotoPlaceholder">Worker Photo</div>
+      </div>
+      <div class="pt-info-grid">
+        <div class="pt-field pt-field-name">
+          <span class="pt-label">Name of Worker</span>
+          <span class="pt-value" id="pName"></span>
+        </div>
+        <div class="pt-field-row">
+          <div class="pt-field"><span class="pt-label">CLIMS ID</span><span class="pt-value" id="pClims"></span></div>
+          <div class="pt-field"><span class="pt-label">Grade</span><span class="pt-value" id="pGrade"></span></div>
+        </div>
+        <div class="pt-field-row">
+          <div class="pt-field"><span class="pt-label">Name of Agency</span><span class="pt-value" id="pAgency"></span></div>
+          <div class="pt-field"><span class="pt-label">Work Area</span><span class="pt-value" id="pArea"></span></div>
+        </div>
+      </div>
+    </div>
+    <table class="pt-modules">
+      <thead><tr><th>S.N</th><th>Training Module Name</th><th>Date of Training</th><th>Trainer's Name</th><th>Sign of Trainer</th><th>Sign of Worker</th></tr></thead>
+      <tbody id="pModules"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* photo helpers - must exist before the main script runs */
+/* Admin store (keys without suffix) and User store (suffix __user) are SEPARATE, both mirrored to Google Sheet + Drive. Admin can open the User store too. */
+const SESS=(function(){var o={role:null,uid:'',uname:'',scope:'admin'};try{var r=sessionStorage.getItem('stc_role'),t=sessionStorage.getItem('stc_token'),u=sessionStorage.getItem('stc_uid')||'';
+  if(t&&r==='admin'){o.role='admin';var sc=sessionStorage.getItem('stc_scope')||'admin';o.scope=(sc==='admin'||sc==='user'||/^u_[0-9a-f]{8}$/.test(sc))?sc:'admin';}
+  else if(t&&r==='user'&&/^[0-9a-f]{8}$/.test(u)){o.role='user';o.uid=u;o.uname=sessionStorage.getItem('stc_uname')||'';o.scope='u_'+u;}}catch(e){}return o;})();
+/* every account has its own local cache namespace: Admin = '' , old shared store = '__user', each user = '__u_<id>' */
+const ROLE_NS=!SESS.role?'__none':(SESS.scope==='admin'?'':'__'+SESS.scope);
+const THUMBS_KEY='stc_thumbs_v1';
+let THUMBS=(()=>{try{const r=JSON.parse(localStorage.getItem(THUMBS_KEY)||'null');if(r&&typeof r==='object'&&!Array.isArray(r))return r;}catch(e){}return {};})();
+/* Photo cache lives in IndexedDB: localStorage (~5MB) fills up after some workers and photos stop being kept */
+const thumbDb=new Promise(res=>{try{
+  const q=indexedDB.open('stc_photos',1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('thumbs');
+  q.onsuccess=()=>res(q.result);q.onerror=q.onblocked=()=>res(null);
+}catch(e){res(null);}});
+function thumbTx(fn){return thumbDb.then(db=>new Promise(res=>{if(!db)return res(false);try{
+  const t=db.transaction('thumbs','readwrite');fn(t.objectStore('thumbs'));
+  t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false);
+}catch(e){res(false);}}));}
+const THUMBS_READY=Promise.race([thumbTx(st=>{
+  const c=st.openCursor();
+  c.onsuccess=()=>{const x=c.result;if(x){if(!THUMBS[x.key])THUMBS[x.key]=x.value;x.continue();}};
+}).then(async ok=>{   // move the old localStorage cache across, then free that space
+  if(ok&&localStorage.getItem(THUMBS_KEY)&&await thumbTx(st=>Object.keys(THUMBS).forEach(k=>st.put(THUMBS[k],k))))localStorage.removeItem(THUMBS_KEY);
+}).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
+function wPhoto(w){if(!w)return '';if(w.photo)return w.photo;if(w.photoFileId&&THUMBS[w.photoFileId])return THUMBS[w.photoFileId];if(w.thumb)return w.thumb;return w.photoUrl||'';}
+function hasPhoto(w){return !!(w&&(w.photo||w.photoFileId||w.thumb||w.photoUrl));}
+</script>
+<script>
+const DEFAULT_MODULES = [
+"Induction Training","Use of PPE","Fire Safety",
+"Electrical Safety","Work at Height","Basics of PTW System",
+"Manual Handling","Hand Tools","Slips-Trips Falls",
+"General Safety Including Hygiene","Caught-By/Caught-in",
+"Road Safety","Material Handling","Safety & Hygiene of Office",
+"Hazardous Chemicals","Work Near Water","Heavy Vehicle Safety",
+"First Aid","Struck by, Run Over Hazards","Basics of Ergonomics",
+"Caught-by/in/-in between Hazards","Power Tools","Hot Work",
+"Work in Confined Spaces","Basics of Safety Rules & PTW System"
+];
+const HINDI_MAP = {
+"induction training":"इंडक्शन प्रशिक्षण (कार्य शुरू करने से पहले का परिचय प्रशिक्षण)",
+"use of ppe":"व्यक्तिगत सुरक्षा उपकरणों (PPE) का उपयोग",
+"fire safety":"अग्नि सुरक्षा",
+"electrical safety":"विद्युत सुरक्षा",
+"work at height":"ऊँचाई पर कार्य",
+"basics of ptw system":"कार्य अनुमति प्रणाली (PTW) की मूल बातें",
+"manual handling":"हाथ से सामान उठाना व संभालना",
+"hand tools":"हाथ के औज़ार",
+"slips-trips falls":"फिसलना, ठोकर लगना और गिरना",
+"general safety including hygiene":"सामान्य सुरक्षा एवं स्वच्छता",
+"caught-by/caught-in":"किसी चीज़ में फँसना / दबना",
+"road safety":"सड़क सुरक्षा",
+"material handling":"सामग्री का रख-रखाव (हैंडलिंग)",
+"safety & hygiene of office":"कार्यालय की सुरक्षा एवं स्वच्छता",
+"hazardous chemicals":"खतरनाक रसायन",
+"work near water":"पानी के पास कार्य",
+"heavy vehicle safety":"भारी वाहन सुरक्षा",
+"first aid":"प्राथमिक उपचार",
+"struck by, run over hazards":"टकराने से चोट लगने और वाहन से कुचले जाने के खतरे",
+"basics of ergonomics":"एर्गोनॉमिक्स (सही कार्य-मुद्रा) की मूल बातें",
+"caught-by/in/-in between hazards":"फँसने / दबने और दो वस्तुओं के बीच कुचले जाने के खतरे",
+"power tools":"बिजली से चलने वाले औज़ार",
+"hot work":"गर्म कार्य (वेल्डिंग, कटिंग आदि)",
+"work in confined spaces":"सीमित / बंद स्थानों में कार्य",
+"basics of safety rules & ptw system":"सुरक्षा नियमों एवं PTW प्रणाली की मूल बातें"
+};
+const HINDI_KEY='safety_training_hindi_v1'+ROLE_NS;
+let HINDI_STORE=(()=>{try{const r=JSON.parse(localStorage.getItem(HINDI_KEY)||'null');if(r&&typeof r==='object'&&!Array.isArray(r))return r;}catch(e){}return null;})();
+function hindiOf(n){const k=String(n||'').trim().toLowerCase();if(HINDI_STORE&&Object.prototype.hasOwnProperty.call(HINDI_STORE,k)&&typeof HINDI_STORE[k]==='string')return HINDI_STORE[k];return HINDI_MAP[k]||'';}
+function setHindi(list){const o={};list.forEach(x=>{o[String(x.name||'').trim().toLowerCase()]=String(x.hi||'').trim();});HINDI_STORE=o;try{localStorage.setItem(HINDI_KEY,JSON.stringify(o));}catch(e){}}
+function hiHtml(h){return h?'<span class="hindi">'+escapeHtml(h)+'</span>':'';}
+function hindiHtml(n){return hiHtml(hindiOf(n));}
+const MODULES_KEY = "safety_training_modules_v1"+ROLE_NS;
+function cleanModuleName(n){return String(n).replace(/\s*\/\s*[^\/]*[\u0900-\u097F][^\/]*$/,'').trim();}
+function loadModules(){try{const r=JSON.parse(localStorage.getItem(MODULES_KEY)||'null');if(Array.isArray(r)&&r.length&&r.every(x=>typeof x==='string'))return r.map(cleanModuleName);}catch(e){}return DEFAULT_MODULES.slice();}
+const MODULES_TS_KEY = "safety_training_modules_ts_v1"+ROLE_NS;
+let modulesTs=0;try{modulesTs=Number(localStorage.getItem(MODULES_TS_KEY))||0;}catch(e){}
+function saveModules(ts){modulesTs=ts||Date.now();try{localStorage.setItem(MODULES_KEY,JSON.stringify(MODULES));localStorage.setItem(MODULES_TS_KEY,String(modulesTs));}catch(e){}scheduleSync();}
+let MODULES = loadModules();
+const STORAGE_KEY = "safety_training_cards_v1"+ROLE_NS;
+const FOLDERS_KEY="safety_training_folders_v1"+ROLE_NS;
+const FOLDERS=(()=>{try{const r=JSON.parse(localStorage.getItem(FOLDERS_KEY)||'null');if(Array.isArray(r)&&r.length&&r.every(x=>typeof x==='string'&&x.trim()))return r;}catch(e){}return ["EMD Lighting","EMD Cable"];})();
+const FOLDERS_TS_KEY="safety_training_folders_ts_v1"+ROLE_NS;
+let foldersTs=0;try{foldersTs=Number(localStorage.getItem(FOLDERS_TS_KEY))||0;}catch(e){}
+function saveFolders(ts){
+  if(ts!==undefined)foldersTs=ts;
+  try{localStorage.setItem(FOLDERS_KEY,JSON.stringify(FOLDERS));localStorage.setItem(FOLDERS_TS_KEY,String(foldersTs));}catch(e){}
+  scheduleSync();
+}
+let activeFolder = '';
+let workers = []; let editingId = null; let currentPhotoData = ''; let currentThumbData = ''; let photoCleared = false;
+
+let _uidN=0;
+function uid(){let r;try{r=crypto.randomUUID().slice(0,8);}catch(e){r=Math.floor(Math.random()*1e9).toString(36);}return 'w_'+Date.now().toString(36)+'_'+(++_uidN)+'_'+r;}
+function blankTrainings(){return MODULES.map(()=>({date:'',trainer:'',trainerSign:false,workerSign:false}));}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(workers));scheduleSync();return true;}catch(e){toast('⚠ Browser storage full! Data was not saved. Use smaller photos or remove old records.',5000);return false;}}
+function normalizeTrainings(){const seen=new Set();workers.forEach(w=>{
+  w.id=(w.id==null||w.id==='')?uid():String(w.id);if(seen.has(w.id))w.id=uid();seen.add(w.id);
+  if(typeof w.folder==='string')w.folder=w.folder.trim();
+  if(!Array.isArray(w.trainings))w.trainings=[];
+  w.trainings=w.trainings.map(t=>{t=(t&&typeof t==='object')?t:{};return{...t,date:typeof t.date==='string'?t.date:'',trainer:t.trainer==null?'':String(t.trainer),trainerSign:!!t.trainerSign,workerSign:!!t.workerSign};});while(w.trainings.length<MODULES.length)w.trainings.push({date:'',trainer:'',trainerSign:false,workerSign:false});if(w.trainings.length>MODULES.length)w.trainings=w.trainings.slice(0,MODULES.length);});}
+function load(){
+  let raw=null;
+  try{raw=localStorage.getItem(STORAGE_KEY);if(raw)workers=JSON.parse(raw);}
+  catch(e){try{localStorage.setItem(STORAGE_KEY+'_corrupt_backup',raw||'');}catch(x){}workers=[];setTimeout(()=>toast('⚠ Saved data could not be read. A backup copy was kept in this browser.',6000),500);}
+  if(!Array.isArray(workers))workers=[];
+  workers=workers.filter(w=>w&&typeof w==='object');
+  workers.forEach(w=>{if(!w.id)w.id=uid();});
+  normalizeTrainings();
+}
+function escapeHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+let toastTimer=null;
+function toast(m,ms){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),ms||2400);}
+
+// Populate module dropdown
+const advModuleSel = document.getElementById('advModule');
+function populateAdvModule(){
+  advModuleSel.innerHTML='<option value="">Any</option>';
+  MODULES.forEach((m,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=(i+1)+'. '+m.trim();advModuleSel.appendChild(o);});
+  document.getElementById('optComplete').textContent='Complete ('+MODULES.length+'/'+MODULES.length+')';
+  document.getElementById('advMinDone').placeholder='0-'+MODULES.length;
+}
+
+function rebuildFolderSelects(){
+  const targets=[['advFolder','Any'],['filterFolder','All Folders'],['fFolder',null]];
+  targets.forEach(([id,first])=>{
+    const sel=document.getElementById(id);const cur=sel.value;
+    sel.innerHTML=first!==null?`<option value="">${first}</option>`:'';
+    FOLDERS.forEach(f=>{const o=document.createElement('option');o.value=f;o.textContent=f;sel.appendChild(o);});
+    if(cur&&FOLDERS.includes(cur))sel.value=cur;
+  });
+}
+function syncFolders(){
+  let changed=false;
+  workers.forEach(w=>{const f=String(w.folder||'').trim();if(f&&!FOLDERS.includes(f)){FOLDERS.push(f);changed=true;}});
+  if(changed){saveFolders();rebuildFolderSelects();}
+}
+rebuildFolderSelects();
+
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    if(document.getElementById('panelModules').classList.contains('active')&&modDirty()&&!confirm('Module changes are not saved. Leave without saving?'))return;
+    if(document.getElementById('panelNew').classList.contains('active')&&isFormDirty()&&!confirm('This card has unsaved changes. Leave without saving?'))return;
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById(btn.dataset.panel).classList.add('active');
+    if(btn.dataset.panel==='panelNew')resetForm();
+    if(btn.dataset.panel==='panelList'){resetListFilters();renderTable();}
+    if(btn.dataset.panel==='panelDashboard')renderDashboard();
+    if(btn.dataset.panel==='panelModules')startModuleManager();
+    if(btn.dataset.panel==='panelUsers')loadUsers();
+  });
+});
+function goTo(id){document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));const n=document.querySelector(`.nav-btn[data-panel="${id}"]`);if(n)n.classList.add('active');document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+function buildModuleRows(trainings){
+  const tb=document.getElementById('moduleTableBody');tb.innerHTML='';
+  const sw=editingId?workers.find(x=>x.id===editingId):null;
+  cardDraft.forEach((m,i)=>{
+    const t=(trainings&&trainings[i])||{date:'',trainer:'',trainerSign:false,workerSign:false};
+    const sv=(sw&&m.orig!=null&&sw.trainings[m.orig])||{};   // lock only values that are already SAVED
+    const tr=document.createElement('tr');tr.dataset.i=i;
+    tr.innerHTML=`<td>${i+1}</td><td>${escapeHtml(m.name)}${m.orig==null?' <span class="badge badge-partial">New</span>':''}${hiHtml(draftHi(m))}</td>
+      <td><input type="date" class="mDate" value="${escapeHtml(t.date||'')}"${sv.date?' data-locked="1"':''}></td>
+      <td><input type="text" class="mTrainer" value="${escapeHtml(t.trainer||'')}" ${sv.trainer?' data-locked="1"':''}></td>
+      <td style="text-align:center"><span class="sign-toggle ${t.trainerSign?'is-done':''}" data-role="trainer" tabindex="0" role="checkbox" aria-checked="${t.trainerSign?'true':'false'}" data-signed="${t.trainerSign?'1':'0'}"${sv.trainerSign?' data-locked="1"':''}>${t.trainerSign?'✔':''}</span></td>
+      <td style="text-align:center"><span class="sign-toggle ${t.workerSign?'is-done':''}" data-role="worker" tabindex="0" role="checkbox" aria-checked="${t.workerSign?'true':'false'}" data-signed="${t.workerSign?'1':'0'}"${sv.workerSign?' data-locked="1"':''}>${t.workerSign?'✔':''}</span></td>
+      <td style="text-align:center"><div style="display:flex;flex-direction:column;gap:5px;align-items:stretch"><button type="button" class="btn btn-outline btn-sm" data-act="editModule" title="Edit this module's name (applied on Save)">✎ Edit Module</button><button type="button" class="btn btn-outline btn-sm" data-act="editHindi" title="Edit the Hindi meaning (applied on Save)">✎ Edit Hindi</button><button type="button" class="btn btn-outline btn-sm" data-act="delHindi" title="Delete the Hindi meaning (Admin, applied on Save)">🗑 Delete Hindi</button><button type="button" class="btn btn-outline btn-sm" data-act="clearRow" title="Clear date / trainer / signs of this module (applied on Save)">🗑 Clear Record</button><button type="button" class="btn btn-outline btn-sm" data-act="removeModule" title="Remove this whole module from the list (Admin, applied on Save)">✖ Remove Module</button></div></td>`;
+    tb.appendChild(tr);
+  });
+  refreshLocks();refreshDateEmpty();
+}
+function refreshDateEmpty(){document.querySelectorAll('#moduleTableBody .mDate').forEach(el=>el.classList.toggle('is-empty',!el.value));}
+document.getElementById('moduleTableBody').addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.sign-toggle');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();el.click();}});
+document.getElementById('moduleTableBody').addEventListener('input',refreshDateEmpty);
+document.getElementById('moduleTableBody').addEventListener('change',refreshDateEmpty);
+/* Admin lock: values that were already SAVED cannot be changed / un-signed without Admin login */
+function refreshLocks(){document.querySelectorAll('#moduleTableBody input[data-locked="1"]').forEach(el=>{el.readOnly=!isAdmin;el.title=isAdmin?'':'Saved data — click to change (admin password needed)';});}
+document.getElementById('moduleTableBody').addEventListener('click',e=>{
+  const el=e.target.closest('input[data-locked="1"]');
+  if(!el||isAdmin||formViewMode||!el.readOnly)return;
+  const tr=el.closest('tr');
+  requireAdmin(()=>{el.removeAttribute('data-locked');el.readOnly=false;el.title='';if(tr)approvedDel.add('row'+tr.dataset.i);el.focus();},'This data is already saved. Enter the admin password to change it.');
+});
+function rowHasData(tr){
+  return !!(tr.querySelector('.mDate').value||tr.querySelector('.mTrainer').value.trim()||
+    tr.querySelector('[data-role="trainer"]').dataset.signed==='1'||tr.querySelector('[data-role="worker"]').dataset.signed==='1');
+}
+document.getElementById('moduleTableBody').addEventListener('click',e=>{
+  const cb=e.target.closest('button[data-act="clearRow"]');
+  if(cb){
+    if(cb.disabled)return;
+    const tr=cb.closest('tr');
+    if(!rowHasData(tr)){toast('ℹ This module record is already empty');return;}
+    requireAdmin(()=>{
+      const name=(cardDraft[+tr.dataset.i]||{}).name||'';
+      if(!confirm('Delete the record for "'+name.trim()+'"  (date, trainer, signs)?\n\n'+'(It becomes final only after you click Save / Update Card)'))return;
+      approvedDel.add('row'+tr.dataset.i);
+      tr.querySelector('.mDate').value='';
+      tr.querySelector('.mTrainer').value='';
+      tr.querySelectorAll('.sign-toggle').forEach(el=>{el.dataset.signed='0';el.textContent='';el.classList.remove('is-done');});
+      tr.querySelectorAll('[data-locked]').forEach(el=>{el.removeAttribute('data-locked');el.readOnly=false;el.title='';});
+      refreshDateEmpty();
+      markPendingChange();
+      toast('🗑 Record cleared — NOT saved yet. Click Save / Update Card to save');
+    },'Enter the admin password to delete this module record.');
+    return;
+  }
+  const el=e.target.closest('.sign-toggle');
+  if(!el||el.classList.contains('readonly'))return;
+  const signed=el.dataset.signed==='1';
+  const flip=()=>{
+    if(signed){const r=el.closest('tr');if(r)approvedDel.add('row'+r.dataset.i);}
+    el.dataset.signed=signed?'0':'1';el.setAttribute('aria-checked',signed?'false':'true');
+    el.textContent=signed?'':'✔';
+    el.classList.toggle('is-done',!signed);
+  };
+  if(signed&&el.dataset.locked==='1'&&!isAdmin){requireAdmin(flip,'This sign is already saved. Enter the admin password to remove it.');return;}
+  flip();
+});
+function collectTrainings(){
+  const d=document.querySelectorAll('.mDate'),tr=document.querySelectorAll('.mTrainer'),
+        ts=document.querySelectorAll('.sign-toggle[data-role="trainer"]'),ws=document.querySelectorAll('.sign-toggle[data-role="worker"]');
+  const r=[];for(let i=0;i<d.length;i++)r.push({date:d[i].value,trainer:tr[i].value,trainerSign:ts[i].dataset.signed==='1',workerSign:ws[i].dataset.signed==='1'});
+  return r;
+}
+function resizeImage(dataUrl,maxDim,cb){
+  const img=new Image();
+  img.onload=()=>{
+    try{
+      const sc=Math.min(1,maxDim/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
+      const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+      cb(c.toDataURL('image/jpeg',0.85));
+    }catch(err){cb(dataUrl.length>400000?null:dataUrl);}
+  };
+  img.onerror=()=>cb(null);
+  img.src=dataUrl;
+}
+document.getElementById('photoInput').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(!/^image\//.test(f.type)){toast('⚠ Please select an image file only');e.target.value='';return;}
+  const r=new FileReader();
+  r.onload=ev=>{
+    resizeImage(ev.target.result,480,small=>{
+      if(!small){toast('⚠ This image could not be read. Please use a JPG or PNG photo.',4000);return;}
+      const w0=editingId?workers.find(x=>x.id===editingId):null;
+      const apply=()=>{if(w0&&hasPhoto(w0))approvedDel.add('photo');currentPhotoData=small;photoCleared=false;currentThumbData='';makeFitThumb(small,t=>{if(currentPhotoData===small)currentThumbData=t||'';});
+        document.getElementById('photoBox').innerHTML=`<img src="${small}">`;updatePhotoBtn();};
+      if(w0&&hasPhoto(w0)&&!isAdmin&&!approvedDel.has('photo'))requireAdmin(apply,'Enter the admin password to replace the saved photo.');else apply();
+    });
+  };
+  r.readAsDataURL(f);
+  e.target.value='';
+});
+let formBaseline='';
+function formSnapshot(){
+  return JSON.stringify([document.getElementById('fFolder').value,document.getElementById('fName').value,document.getElementById('fClims').value,
+    document.getElementById('fGrade').value,document.getElementById('fAgency').value,document.getElementById('fArea').value,
+    currentPhotoData.length,currentPhotoData.slice(-30),photoCleared,collectTrainings(),cardDraft.map(m=>[m.name,m.orig,m.hi])]);
+}
+function isFormDirty(){return formSnapshot()!==formBaseline;}
+let formViewMode=false;
+function setFormReadOnly(ro){
+  formViewMode=ro;
+  document.getElementById('panelNew').classList.toggle('view-mode',ro);
+  document.querySelectorAll('#panelNew input, #panelNew select').forEach(el=>{el.disabled=ro;});
+  document.getElementById('photoBox').style.pointerEvents=ro?'none':'auto';
+  document.getElementById('photoBox').style.opacity=ro?'0.7':'1';
+  document.querySelectorAll('#moduleTableBody .sign-toggle').forEach(el=>{el.classList.toggle('readonly',ro);});
+  document.querySelectorAll('#moduleTableBody button[data-act="clearRow"]').forEach(b=>{b.disabled=false;}); // Delete button also works in a saved (view) card
+  // mode banner + buttons
+  const mode=ro?'view':(editingId?'edit':'new');
+  const w=editingId?workers.find(x=>x.id===editingId):null;
+  const who=w?escapeHtml(w.name)+' ('+escapeHtml(w.clims)+')':'';
+  const banner=document.getElementById('modeBanner');
+  banner.className='mode-banner mode-'+mode;
+  banner.innerHTML=mode==='new'?'🆕 New worker card — fill in the details and click <b>Save Card</b>.'
+    :mode==='edit'?'✏ Edit mode: <b>'+who+'</b> — make your changes and click <b>Update Card</b>.'
+    :'👁 View mode: <b>'+who+'</b> — read only. Click <b>Edit This Card</b> to make changes.';
+  const sb=document.getElementById('saveWorkerBtn');
+  sb.style.display=(!ro||viewPending)?'inline-block':'none';
+  sb.textContent=editingId?'💾 Update Card':'💾 Save Card';
+  document.getElementById('saveStayBtn').style.display=(!ro&&editingId)?'inline-block':'none';
+  document.getElementById('editFromViewBtn').style.display=ro?'inline-block':'none';
+  document.getElementById('cancelFormBtn').textContent=ro?'Close':'Cancel';
+  updatePhotoBtn();
+  applyProfileLocks();
+}
+const PROF_MAP={fName:'name',fClims:'clims',fGrade:'grade',fAgency:'agency',fArea:'area',fFolder:'folder'};
+let profUnlocked=new Set(),profLockFor=null;
+function applyProfileLocks(){
+  const w=editingId?workers.find(x=>x.id===editingId):null;
+  if(profLockFor!==editingId){profUnlocked=new Set();profLockFor=editingId;}
+  Object.keys(PROF_MAP).forEach(id=>{
+    const el=document.getElementById(id);
+    const lock=!!(w&&!isAdmin&&!formViewMode&&String(w[PROF_MAP[id]]||'').trim()&&!profUnlocked.has(id));
+    el.dataset.plock=lock?'1':'';
+    if(el.tagName==='SELECT'){el.style.pointerEvents=lock?'none':'';el.tabIndex=lock?-1:0;if(lock)el.dataset.lockval=el.value;}else{el.readOnly=lock;}
+    el.title=lock?'Saved data — click to change (admin password needed)':'';
+  });
+}
+/* a locked (saved) Folder dropdown must not change by keyboard / scroll either */
+(function(){const sel=document.getElementById('fFolder');
+  sel.addEventListener('keydown',e=>{if(sel.dataset.plock==='1'&&e.key!=='Tab')e.preventDefault();});
+  sel.addEventListener('change',()=>{if(sel.dataset.plock==='1'&&sel.dataset.lockval!=null)sel.value=sel.dataset.lockval;});
+})();
+document.getElementById('panelNew').addEventListener('click',e=>{
+  if(isAdmin||formViewMode)return;
+  let id=null;
+  const inp=e.target.closest&&e.target.closest('input[data-plock="1"]');
+  if(inp)id=inp.id;
+  else{const sel=document.getElementById('fFolder');if(sel&&sel.dataset.plock==='1'&&(e.target===sel||e.target===sel.parentElement))id='fFolder';}
+  if(!id)return;
+  requireAdmin(()=>{profUnlocked.add(id);applyProfileLocks();const el=document.getElementById(id);if(el&&el.focus)el.focus();},'This worker detail is already saved. Enter the admin password to change it.');
+});
+function updatePhotoBtn(){
+  const w=editingId?workers.find(x=>x.id===editingId):null;
+  const has=!!(currentPhotoData||(w&&hasPhoto(w)&&!photoCleared));
+  document.getElementById('removePhotoBtn').style.display=(has&&!formViewMode)?'inline-block':'none';
+}
+function resetForm(){
+  editingId=null;profLockFor=undefined;
+  document.getElementById('formTitle').innerHTML='New Worker Training Card';
+  ['fName','fClims','fGrade','fAgency','fArea','workerId'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fFolder').value=activeFolder||FOLDERS[0];
+  currentPhotoData='';currentThumbData='';photoCleared=false;
+  document.getElementById('photoBox').innerHTML='📷 Click to Add Worker Photo';
+  document.getElementById('printFromFormBtn').style.display='none';
+  freshDraft();viewPending=false;approvedDel=new Set();
+  buildModuleRows(blankTrainings());
+  setFormReadOnly(false);
+  formBaseline=formSnapshot();
+}
+document.getElementById('removePhotoBtn').addEventListener('click',()=>{
+  const w0=editingId?workers.find(x=>x.id===editingId):null;
+  const run=()=>{
+    if(!confirm('Remove this worker photo?\n\n(Applied after you click Save / Update Card)'))return;
+    if(w0&&hasPhoto(w0))approvedDel.add('photo');
+    currentPhotoData='';currentThumbData='';photoCleared=true;
+    document.getElementById('photoBox').innerHTML='📷 Click to Add Worker Photo';updatePhotoBtn();
+  };
+  if(w0&&hasPhoto(w0)&&!isAdmin)requireAdmin(run,'Enter the admin password to remove the saved photo.');else run();
+});
+document.getElementById('photoBox').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!formViewMode){e.preventDefault();document.getElementById('photoInput').click();}});
+document.getElementById('cancelFormBtn').addEventListener('click',()=>{
+  if(isFormDirty()&&!confirm('This card has unsaved changes. Leave without saving?'))return;
+  resetForm();goTo('panelList');
+});
+document.getElementById('editFromViewBtn').addEventListener('click',()=>{if(editingId){const id=editingId;editWorker(id,false);}});
+function saveCard(stay,keepView,delOk){
+  const name=document.getElementById('fName').value.trim();
+  const clims=document.getElementById('fClims').value.trim();
+  if(!name||!clims){toast('⚠ Name and CLIMS ID are required');return;}
+  if(workers.some(w=>w.id!==editingId&&String(w.clims||'').trim().toLowerCase()===clims.toLowerCase())){toast('⚠ This CLIMS ID already exists ('+clims+')',3500);return;}
+  if(draftChanged()){commitCardModules(()=>saveCard(stay,keepView,delOk));return;}
+  // A normal user may add / edit / sign, but any SAVED data that would disappear needs the admin password
+  if(editingId&&!isAdmin&&!delOk){
+    const w0=workers.find(x=>x.id===editingId);
+    if(w0){
+      let lost=false;
+      collectTrainings().forEach((t,i)=>{
+        const o=(w0.trainings||[])[i];if(!o||approvedDel.has('row'+i))return;
+        if((o.date&&t.date!==o.date)||(String(o.trainer||'').trim()&&String(t.trainer||'').trim()!==String(o.trainer||'').trim())||(o.trainerSign&&!t.trainerSign)||(o.workerSign&&!t.workerSign))lost=true;
+      });
+      if((photoCleared||(currentPhotoData&&currentPhotoData!==(w0.photo||'')))&&hasPhoto(w0)&&!approvedDel.has('photo'))lost=true;
+      const cur={name,clims,grade:document.getElementById('fGrade').value.trim(),agency:document.getElementById('fAgency').value.trim(),area:document.getElementById('fArea').value.trim(),folder:document.getElementById('fFolder').value};
+      Object.keys(cur).forEach(k=>{const o=String(w0[k]||'').trim();if(o&&cur[k]!==o&&!profUnlocked.has(Object.keys(PROF_MAP).find(i=>PROF_MAP[i]===k)))lost=true;});
+      if(lost){requireAdmin(()=>saveCard(stay,keepView,true),'This save changes / removes some already-saved data. Enter the admin password to allow it.');return;}
+    }
+  }
+  let data={id:editingId||uid(),name,clims,
+    folder:document.getElementById('fFolder').value,
+    grade:document.getElementById('fGrade').value.trim(),
+    agency:document.getElementById('fAgency').value.trim(),
+    area:document.getElementById('fArea').value.trim(),
+    photo:currentPhotoData,trainings:collectTrainings(),updatedAt:Date.now()};
+  if(photoCleared)data.thumb='';else if(currentThumbData)data.thumb=currentThumbData;
+  const prevList=workers.slice();
+  if(editingId){
+    const i=workers.findIndex(w=>w.id===editingId);
+    if(i===-1){toast('⚠ This card no longer exists (it was deleted)');return;}
+    if(!data.photo&&!photoCleared){data.photo=workers[i].photo;data.photoUrl=workers[i].photoUrl;}
+    else if(photoCleared){data.photo='';data.photoUrl='';data.photoFileId='';data.photoClear=true;}
+    data={...workers[i],...data};
+    if(data.photo)delete data.photoClear;
+    workers[i]=data;
+  } else {workers.push(data);}
+  if(!save()){workers=prevList;return;}
+  toast(editingId?'✅ Card updated':'✅ Card saved');
+  syncFolders();renderTable();renderDashboard();
+  if(stay)editWorker(data.id,!!keepView);
+  else{resetForm();goTo('panelList');}
+}
+document.getElementById('saveWorkerBtn').addEventListener('click',()=>saveCard(false));
+document.getElementById('saveStayBtn').addEventListener('click',()=>saveCard(true));
+var _noUnloadWarn=false;
+function hardReload(){_noUnloadWarn=true;location.reload();}
+window.addEventListener('beforeunload',e=>{
+  if(!_noUnloadWarn&&document.getElementById('panelNew').classList.contains('active')&&isFormDirty()){e.preventDefault();e.returnValue='';}
+});
+
+function trainingStatus(w){
+  const done=w.trainings.filter(t=>t.date&&t.trainerSign&&t.workerSign).length;
+  if(done===0)return{label:'Not Started',cls:'badge-none',done};
+  if(done===MODULES.length)return{label:'Complete',cls:'badge-complete',done};
+  return{label:`${done}/${MODULES.length}`,cls:'badge-partial',done};
+}
+
+function renderDashboard(){
+  const total=workers.length;
+  const complete=workers.filter(w=>trainingStatus(w).done===MODULES.length).length;
+  const none=workers.filter(w=>trainingStatus(w).done===0).length;
+  const partial=total-complete-none;
+  document.getElementById('dashStats').innerHTML=
+    `<div class="stat"><b>${total}</b>Total Workers</div>
+     <div class="stat"><b class="s-ok">${complete}</b>Complete</div>
+     <div class="stat"><b class="s-warn">${partial}</b>Partial</div>
+     <div class="stat"><b class="s-bad">${none}</b>Not Started</div>
+     <div class="stat"><b>${FOLDERS.length}</b>Folders</div>`;
+
+  const fc=document.getElementById('folderCards');fc.innerHTML='';
+  FOLDERS.forEach(f=>{
+    const fw=workers.filter(w=>(w.folder||FOLDERS[0])===f);
+    const fComplete=fw.filter(w=>trainingStatus(w).done===MODULES.length).length;
+    const fNone=fw.filter(w=>trainingStatus(w).done===0).length;
+    const fPartial=fw.length-fComplete-fNone;
+    const div=document.createElement('div');
+    div.className='card';
+    div.style.cursor='pointer';
+    div.style.margin='0';
+    div.innerHTML=`<h2 style="margin-top:0">📁 ${escapeHtml(f)}</h2>
+      <div class="stats">
+        <div class="stat"><b>${fw.length}</b>Workers</div>
+        <div class="stat"><b class="s-ok">${fComplete}</b>Complete</div>
+        <div class="stat"><b class="s-warn">${fPartial}</b>Partial</div>
+        <div class="stat"><b class="s-bad">${fNone}</b>Not Started</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" data-act="open">Open Folder</button>
+        <button class="btn btn-success btn-sm" data-act="printAll" ${fw.length?'':'disabled'}>🖨 Print All (${fw.length})</button>
+        <button class="btn btn-danger btn-sm" data-act="delFolder">🗑 Delete Folder</button>
+      </div>`;
+    const openIt=()=>{
+      resetListFilters();   // old search text / filters must not hide this folder's workers
+      activeFolder=f;
+      document.getElementById('filterFolder').value=f;
+      goTo('panelList');
+      renderTable();
+    };
+    div.querySelector('[data-act="open"]').addEventListener('click',e=>{e.stopPropagation();openIt();});
+    div.addEventListener('click',e=>{if(!e.target.closest('button'))openIt();});
+    const pAll=div.querySelector('[data-act="printAll"]');
+    if(pAll) pAll.addEventListener('click',(e)=>{e.stopPropagation();printFolder(f);});
+    div.querySelector('[data-act="delFolder"]').addEventListener('click',(e)=>{e.stopPropagation();deleteFolder(f);});
+    fc.appendChild(div);
+  });
+}
+
+let lastList=[];
+function renderTable(){
+  const tb=document.getElementById('workerTableBody');tb.innerHTML='';
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  const fFolder=document.getElementById('filterFolder').value;
+  const fs=document.getElementById('filterStatus').value;
+  const aFolder=document.getElementById('advFolder').value;
+  const aName=document.getElementById('advName').value.trim().toLowerCase();
+  const aClims=document.getElementById('advClims').value.trim().toLowerCase();
+  const aGrade=document.getElementById('advGrade').value.trim().toLowerCase();
+  const aAgency=document.getElementById('advAgency').value.trim().toLowerCase();
+  const aArea=document.getElementById('advArea').value.trim().toLowerCase();
+  const aTrainer=document.getElementById('advTrainer').value.trim().toLowerCase();
+  const aModule=document.getElementById('advModule').value;
+  const aFrom=document.getElementById('advDateFrom').value;
+  const aTo=document.getElementById('advDateTo').value;
+  const aMin=parseInt(document.getElementById('advMinDone').value)||0;
+  const aPhoto=document.getElementById('advPhoto').value;
+  const aSort=document.getElementById('advSort').value;
+
+  const qTerms=q.split(/\s+/).filter(Boolean);
+  let list=workers.filter(w=>{
+    const wFolder=w.folder||FOLDERS[0];
+    if(fFolder&&wFolder!==fFolder)return false;
+    if(aFolder&&wFolder!==aFolder)return false;
+    if(qTerms.length){
+      const blob=((w.name||'')+' '+(w.clims||'')+' '+wFolder+' '+(w.grade||'')+' '+(w.agency||'')+' '+(w.area||'')+' '+w.trainings.map(t=>(t&&t.trainer)||'').join(' ')).toLowerCase();
+      if(!qTerms.every(t=>blob.includes(t)))return false;
+    }
+    if(aName&&!(w.name||'').toLowerCase().includes(aName))return false;
+    if(aClims&&!(w.clims||'').toLowerCase().includes(aClims))return false;
+    if(aGrade&&!(w.grade||'').toLowerCase().includes(aGrade))return false;
+    if(aAgency&&!(w.agency||'').toLowerCase().includes(aAgency))return false;
+    if(aArea&&!(w.area||'').toLowerCase().includes(aArea))return false;
+    const pool=aModule!==''?[w.trainings[+aModule]].filter(Boolean):w.trainings;   // chosen module only, else all modules
+    if(aModule!==''&&!(pool[0]&&pool[0].date))return false;
+    if(aTrainer&&!pool.some(t=>(t.trainer||'').toLowerCase().includes(aTrainer)))return false;
+    if((aFrom||aTo)&&!pool.some(t=>t.date&&(!aFrom||t.date>=aFrom)&&(!aTo||t.date<=aTo)))return false;
+    if(aMin>0&&trainingStatus(w).done<aMin)return false;
+    if(aPhoto==='yes'&&!hasPhoto(w))return false;
+    if(aPhoto==='no'&&hasPhoto(w))return false;
+    if(fs){const d=trainingStatus(w).done;
+      if(fs==='complete'&&d!==MODULES.length)return false;
+      if(fs==='partial'&&(d===0||d===MODULES.length))return false;
+      if(fs==='none'&&d!==0)return false;}
+    return true;
+  });
+
+  const cmp=(x,y)=>String(x||'').localeCompare(String(y||''),undefined,{numeric:true,sensitivity:'base'});
+  list.sort((a,b)=>{
+    if(aSort==='name')return cmp(a.name,b.name);
+    if(aSort==='name_desc')return cmp(b.name,a.name);
+    if(aSort==='clims')return cmp(a.clims,b.clims);
+    if(aSort==='progress_desc')return trainingStatus(b).done-trainingStatus(a).done;
+    if(aSort==='progress_asc')return trainingStatus(a).done-trainingStatus(b).done;
+    return 0;
+  });
+
+  lastList=list;
+  // stats
+  const total=workers.length;
+  const complete=workers.filter(w=>trainingStatus(w).done===MODULES.length).length;
+  const none=workers.filter(w=>trainingStatus(w).done===0).length;
+  const partial=total-complete-none;
+  document.getElementById('stats').innerHTML=
+    `<div class="stat"><b>${total}</b>Total</div>
+     <div class="stat"><b class="s-ok">${complete}</b>Complete</div>
+     <div class="stat"><b class="s-warn">${partial}</b>Partial</div>
+     <div class="stat"><b class="s-bad">${none}</b>Not Started</div>
+     <div class="stat"><b>${list.length}</b>Showing</div>`;
+  document.getElementById('emptyState').style.display=total===0?'block':'none';
+
+  list.forEach(w=>{
+    const st=trainingStatus(w);
+    const tr=document.createElement('tr');
+    const thumb=wPhoto(w);
+    const wid=escapeHtml(w.id);
+    tr.innerHTML=`<td>${thumb?`<img class="avatar" loading="lazy" decoding="async" src="${escapeHtml(thumb)}" alt="">`:`<span class="avatar avatar-empty">👤</span>`}</td>
+      <td>${escapeHtml(w.name)}</td><td>${escapeHtml(w.clims)}</td>
+      <td>${escapeHtml(w.folder||FOLDERS[0])}</td>
+      <td>${escapeHtml(w.grade||'-')}</td><td>${escapeHtml(w.agency||'-')}</td><td>${escapeHtml(w.area||'-')}</td>
+      <td><span class="badge ${st.cls}">${st.label}</span><div class="mini-bar"><i style="width:${Math.round(st.done/Math.max(1,MODULES.length)*100)}%"></i></div></td>
+      <td><div class="row-actions">
+        <button class="btn btn-outline btn-sm" data-act="view" data-id="${wid}">View</button>
+        <button class="btn btn-primary btn-sm" data-act="edit" data-id="${wid}">Edit</button>
+        <button class="btn btn-success btn-sm" data-act="print" data-id="${wid}">Print</button>
+        <button class="btn btn-danger btn-sm" data-act="delete" data-id="${wid}">Delete</button>
+      </div></td>`;
+    tb.appendChild(tr);
+  });
+  if(total>0&&list.length===0){
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td colspan="9" class="empty-state" style="padding:26px 10px">No matching workers found. Try clearing the filters / search.</td>';
+    tb.appendChild(tr);
+  }
+}
+document.getElementById('workerTableBody').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const id=b.dataset.id;
+  if(b.dataset.act==='view')viewWorker(id);
+  else if(b.dataset.act==='edit')editWorker(id);
+  else if(b.dataset.act==='print')printWorker(id);
+  else if(b.dataset.act==='delete')deleteWorker(id);
+});
+
+['searchInput','filterFolder','filterStatus','advFolder','advName','advClims','advGrade','advAgency','advArea','advTrainer','advModule','advDateFrom','advDateTo','advMinDone','advPhoto','advSort'].forEach(id=>{
+  const el=document.getElementById(id);el.addEventListener('input',renderTable);el.addEventListener('change',renderTable);
+});
+document.getElementById('toggleAdv').addEventListener('click',()=>{
+  const a=document.getElementById('advSearch');a.style.display=a.style.display==='none'?'block':'none';
+});
+function resetListFilters(){
+  activeFolder='';
+  ['searchInput','advName','advClims','advGrade','advAgency','advArea','advTrainer','advDateFrom','advDateTo','advMinDone'].forEach(id=>document.getElementById(id).value='');
+  ['filterFolder','filterStatus','advFolder','advModule','advPhoto'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('advSort').value='name';
+}
+document.getElementById('clearSearch').addEventListener('click',()=>{resetListFilters();renderTable();});
+// stop the browser from restoring old filter values (this hid data until "Clear" was pressed)
+document.querySelectorAll('#panelList input,#panelList select').forEach(el=>el.setAttribute('autocomplete','off'));
+window.addEventListener('pageshow',e=>{if(e.persisted){resetListFilters();renderTable();}});
+
+document.getElementById('exportCsvBtn').addEventListener('click',()=>{
+  if(!workers.length){toast('No worker records to export');return;}
+  renderTable();
+  const exp=lastList.slice();
+  if(!exp.length){toast('No matching workers to export — clear the filters first',3500);return;}
+  const q=v=>{v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+  const head=['Name','CLIMS ID','Folder','Grade','Agency','Work Area','Modules Completed'];
+  MODULES.forEach(m=>head.push(m+' - Date',m+' - Trainer',m+' - Trainer Sign',m+' - Worker Sign'));
+  const rows=exp.map(w=>{
+    const r=[w.name,w.clims,w.folder||FOLDERS[0],w.grade,w.agency,w.area,trainingStatus(w).done+' of '+MODULES.length];
+    MODULES.forEach((m,i)=>{const t=w.trainings[i]||{};r.push(fmtDate(t.date),t.trainer,t.trainerSign?'Yes':'',t.workerSign?'Yes':'');});
+    return r.map(q).join(',');
+  });
+  const blob=new Blob(['\ufeff'+[head.map(q).join(',')].concat(rows).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);const _d=new Date();a.download='Safety_Training_Cards_'+_d.getFullYear()+'-'+String(_d.getMonth()+1).padStart(2,'0')+'-'+String(_d.getDate()).padStart(2,'0')+'.csv';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('⬇ CSV exported ('+exp.length+' worker'+(exp.length===1?'':'s')+')');
+});
+function viewWorker(id){editWorker(id,true);}
+function editWorker(id,ro=false){
+  const w=workers.find(x=>x.id===id);if(!w)return;
+  editingId=id;profLockFor=undefined;
+  document.getElementById('formTitle').innerHTML=(ro?'View: ':'Edit: ')+escapeHtml(w.name);
+  document.getElementById('workerId').value=w.id;
+  document.getElementById('fFolder').value=w.folder||FOLDERS[0];
+  document.getElementById('fName').value=w.name;
+  document.getElementById('fClims').value=w.clims;
+  document.getElementById('fGrade').value=w.grade||'';
+  document.getElementById('fAgency').value=w.agency||'';
+  document.getElementById('fArea').value=w.area||'';
+  currentPhotoData=w.photo||'';currentThumbData='';photoCleared=false;
+  const editThumb=wPhoto(w);
+  document.getElementById('photoBox').innerHTML=editThumb?`<img src="${escapeHtml(editThumb)}">`:'📷 Click to Add Worker Photo';
+  freshDraft();viewPending=false;approvedDel=new Set();
+  buildModuleRows(w.trainings);
+  setFormReadOnly(ro);
+  formBaseline=formSnapshot();
+  document.getElementById('printFromFormBtn').style.display='inline-block';
+  document.getElementById('printFromFormBtn').onclick=()=>{if(isFormDirty()&&!confirm('Unsaved changes will NOT appear in the print (saved version prints). Continue?'))return;printWorker(id);};
+  goTo('panelNew');
+}
+const DELETED_KEY="safety_training_cards_deleted_v1"+ROLE_NS;
+function loadDeleted(){try{return new Set(JSON.parse(localStorage.getItem(DELETED_KEY)||"[]"));}catch(e){return new Set();}}
+function saveDeleted(set){try{localStorage.setItem(DELETED_KEY,JSON.stringify([...set]));}catch(e){}}
+let deletedIds=loadDeleted();
+
+function deleteWorker(id){
+  const w=workers.find(x=>x.id===id);if(!w)return;
+  requireAdmin(()=>{
+    if(!confirm(`Delete card for "${w.name}"?\n\nThis cannot be undone.`))return;
+    const prevList=workers.slice();
+    workers=workers.filter(x=>x.id!==id);
+    deletedIds.add(id);
+    if(!save()){workers=prevList;deletedIds.delete(id);return;}
+    saveDeleted(deletedIds);renderTable();renderDashboard();toast('🗑 Deleted');
+  },`Enter the admin password to delete the card for "${w.name}".`);
+}
+async function waitForPrintAssets(root){
+  const wait=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
+  const imgs=[...root.querySelectorAll('img')].filter(i=>i.getAttribute('src')&&!i.complete);
+  if(imgs.length)await wait(Promise.all(imgs.map(i=>new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});}))),5000);
+  try{if(document.fonts&&document.fonts.ready)await wait(document.fonts.ready,1500);}catch(e){}
+}
+function runPrint(cleanup){
+  let finished=false;
+  const done=()=>{if(finished)return;finished=true;window.removeEventListener('afterprint',done);cleanup();};
+  window.addEventListener('afterprint',done);
+  setTimeout(()=>{try{window.print();}catch(e){done();}},60);
+  setTimeout(done,120000);
+}
+async function printWorker(id){
+  const w=workers.find(x=>x.id===id);if(!w)return;
+  document.getElementById('pFolder').textContent=w.folder||FOLDERS[0];
+  document.getElementById('pName').textContent=w.name;
+  document.getElementById('pClims').textContent=w.clims;
+  document.getElementById('pGrade').textContent=w.grade||'';
+  document.getElementById('pAgency').textContent=w.agency||'';
+  document.getElementById('pArea').textContent=w.area||'';
+  const pImg=document.getElementById('pPhoto');
+  const pPlaceholder=document.getElementById('pPhotoPlaceholder');
+  const photoSrc=wPhoto(w);
+  pImg.onerror=()=>{pImg.style.display='none';pPlaceholder.style.display='flex';};
+  if(photoSrc){pImg.src=photoSrc;pImg.style.display='block';pPlaceholder.style.display='none';}
+  else{pImg.removeAttribute('src');pImg.style.display='none';pPlaceholder.style.display='flex';}
+  const tb=document.getElementById('pModules');tb.innerHTML='';
+  MODULES.forEach((m,i)=>{
+    const t=w.trainings[i]||{date:'',trainer:'',trainerSign:false,workerSign:false};
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${i+1}</td><td>${escapeHtml(m)}${hindiHtml(m)}</td><td>${escapeHtml(fmtDate(t.date))}</td><td>${escapeHtml(t.trainer||'')}</td>
+      <td style="text-align:center">${t.trainerSign?'✔':''}</td><td style="text-align:center">${t.workerSign?'✔':''}</td>`;
+    tb.appendChild(tr);
+  });
+  const pa=document.getElementById('printArea');
+  pa.style.zoom='1';
+  pa.style.display='block';
+  await waitForPrintAssets(pa);
+  fitPrintAreaToOnePage();
+  runPrint(()=>{pa.style.display='none';pa.style.zoom='1';});
+}
+async function printFolder(folderName){
+  const list=workers.filter(w=>(w.folder||FOLDERS[0])===folderName);
+  if(!list.length){toast('No workers in this folder');return;}
+  const pa=document.getElementById('printArea');
+  const originalHTML=pa.innerHTML;
+  const originalStyle=pa.getAttribute('style')||'';
+
+  const cardHTML=(w)=>{
+    const photoSrc=wPhoto(w);
+    const photo=photoSrc
+      ? `<img src="${escapeHtml(photoSrc)}" alt="Worker photo" style="width:104px;height:122px;object-fit:cover;border-radius:9px;border:1.5px solid var(--navy);display:block;" onerror="this.style.display='none'">`
+      : `<div class="pt-photo-placeholder">Worker Photo</div>`;
+    const rows=MODULES.map((m,i)=>{
+      const t=w.trainings[i]||{date:'',trainer:'',trainerSign:false,workerSign:false};
+      return `<tr><td>${i+1}</td><td>${escapeHtml(m)}${hindiHtml(m)}</td><td>${escapeHtml(fmtDate(t.date))}</td><td>${escapeHtml(t.trainer||'')}</td><td style="text-align:center">${t.trainerSign?'✔':''}</td><td style="text-align:center">${t.workerSign?'✔':''}</td></tr>`;
+    }).join('');
+    return `<div class="pt-card-page"><div class="pt-card">
+      <div class="pt-stripe"></div>
+      <div class="pt-header">
+        <div class="pt-header-icon">🦺</div>
+        <div>
+          <p class="pt-title">Safety Training Card</p>
+          <div class="pt-subtitle pt-hide-print">Worker Safety Training Record &nbsp;•&nbsp; ${escapeHtml(w.folder||FOLDERS[0])}</div>
+        </div>
+      </div>
+      <div class="pt-info-wrap">
+        <div class="pt-photo-col">${photo}</div>
+        <div class="pt-info-grid">
+          <div class="pt-field pt-field-name"><span class="pt-label">Name of Worker</span><span class="pt-value">${escapeHtml(w.name||'')}</span></div>
+          <div class="pt-field-row">
+            <div class="pt-field"><span class="pt-label">CLIMS ID</span><span class="pt-value">${escapeHtml(w.clims||'')}</span></div>
+            <div class="pt-field"><span class="pt-label">Grade</span><span class="pt-value">${escapeHtml(w.grade||'')}</span></div>
+          </div>
+          <div class="pt-field-row">
+            <div class="pt-field"><span class="pt-label">Name of Agency</span><span class="pt-value">${escapeHtml(w.agency||'')}</span></div>
+            <div class="pt-field"><span class="pt-label">Work Area</span><span class="pt-value">${escapeHtml(w.area||'')}</span></div>
+          </div>
+        </div>
+      </div>
+      <table class="pt-modules">
+        <thead><tr><th>S.N</th><th>Training Module Name</th><th>Date of Training</th><th>Trainer's Name</th><th>Sign of Trainer</th><th>Sign of Worker</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div></div>`;
+  };
+
+  pa.innerHTML=list.map(cardHTML).join('');
+  pa.style.zoom='1';
+  pa.style.display='block';
+  await waitForPrintAssets(pa);
+  pa.querySelectorAll('.pt-card-page').forEach(pg=>fitElementToPage(pg,pg.querySelector('tbody')));
+  runPrint(()=>{
+    pa.style.display='none';
+    pa.setAttribute('style',originalStyle);
+    pa.innerHTML=originalHTML;
+  });
+}
+
+function fitElementToPage(el,tbody){
+  // Makes a printed card fill exactly one A4 page: stretches short cards, shrinks long ones.
+  const maxPx=280*96/25.4; // A4 usable height (297mm - 2*6mm margin) minus safety
+  el.style.zoom='1';
+  tbody.querySelectorAll('td').forEach(td=>{td.style.paddingTop='';td.style.paddingBottom='';});
+  let h=el.scrollHeight;
+  if(h<maxPx){
+    const rows=tbody.querySelectorAll('tr');
+    if(rows.length){
+      const extraPad=Math.max(0,(maxPx-h)/rows.length/2);
+      tbody.querySelectorAll('td').forEach(td=>{td.style.paddingTop=(2.5+extraPad)+'px';td.style.paddingBottom=(2.5+extraPad)+'px';});
+    }
+    h=el.scrollHeight;
+  }
+  if(h>maxPx){
+    // h is measured at zoom=1 and zoom scales width+height together, so one step is exact
+    el.style.zoom=Math.max(0.4,(maxPx/h)*0.98);
+  }
+}
+function fitPrintAreaToOnePage(){
+  fitElementToPage(document.getElementById('printArea'),document.getElementById('pModules'));
+}
+
+function fmtDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?m[3]+'-'+m[2]+'-'+m[1]:(d||'');}
+
+var approvedDel=new Set(),cardModDelOk=false,cardModOk=false,modDelOk=false;
+/* ---------------- LOGIN: USER + ADMIN ---------------- */
+// Passwords are checked on the Google server (Code.gs). None are stored in this file.
+const ADMIN_KEY='stc_admin_session',ROLE_KEY='stc_role';
+let approvalTok='';
+let userRole=SESS.role;
+let isAdmin=userRole==='admin';   // Admin: full control. User: shared data, may add / edit; delete or overwrite of saved data needs the admin password
+const _lk=k=>{try{const v=+localStorage.getItem(k)||0;return v>Date.now()?v:0;}catch(e){return 0;}};   // lockouts survive a page reload
+let adminPending=null,adminFails=0,adminLockUntil=_lk('stc_admin_lock'),loginFails=0,loginLockUntil=_lk('stc_login_lock'),loginRole='user';
+function updateAdminUI(){
+  const b=document.getElementById('adminBtn');
+  b.textContent=userRole==='admin'?'🛡 Admin · Logout':userRole==='user'?'👤 '+(SESS.uname||'User')+' · Logout':'🔒 Login';
+  b.classList.toggle('on',!!userRole);
+  const g=document.getElementById('loginGate');if(g)g.style.display=userRole?'none':'flex';
+  ['header','nav','main'].forEach(s=>{const el=document.querySelector(s);if(el){if(userRole)el.removeAttribute('inert');else el.setAttribute('inert','');}});
+  const sb=document.getElementById('scopeSel');if(sb){sb.style.display=userRole==='admin'?'':'none';if(typeof fillScopeSel==='function')fillScopeSel();sb.style.background=SESS.scope==='admin'?'':'var(--amber-light)';}
+  const nu=document.getElementById('navUsers');if(nu)nu.style.display=userRole==='admin'?'':'none';
+  refreshLocks();try{applyProfileLocks();}catch(e){}
+}
+/* ---- role login screen ---- */
+function setLoginRole(r){
+  loginRole=r;
+  const rp=document.getElementById('rolePick');if(rp)rp.dataset.role=r;
+  document.querySelectorAll('.lg-role').forEach(x=>{const on=x.dataset.role===r;x.classList.toggle('active',on);x.setAttribute('aria-checked',on?'true':'false');});
+  const p=document.getElementById('loginPass');p.value='';
+  const lb=document.getElementById('lgPassLabel');if(lb)lb.textContent=(r==='admin'?'Admin':'User')+' password';
+  document.getElementById('loginErr').textContent='';
+  const uw=document.getElementById('lgUserWrap');if(uw)uw.style.display=r==='user'?'':'none';
+  const lu=document.getElementById('loginUser');if(lu)lu.value='';
+  (r==='user'&&lu?lu:p).focus();
+}
+function lgFail(p,err,msg){
+  err.textContent=msg;p.value='';p.focus();
+  const c=document.getElementById('lgCard');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');}
+}
+async function submitLogin(){
+  const err=document.getElementById('loginErr'),now=Date.now(),p=document.getElementById('loginPass'),btn=document.getElementById('loginBtn');
+  if(btn.disabled)return;
+  if(now<loginLockUntil){lgFail(p,err,'Too many wrong attempts. Try again in '+Math.ceil((loginLockUntil-now)/1000)+' seconds.');return;}
+  const un=(document.getElementById('loginUser').value||'').trim();
+  if(loginRole==='user'&&!un){err.textContent='Enter your username.';document.getElementById('loginUser').focus();return;}
+  if(!p.value){err.textContent='Enter the password to continue.';p.focus();return;}
+  if(!cloudUrl()){
+    const u=(prompt('Paste your Google Apps Script Web App URL (it ends with /exec):')||'').trim();
+    if(!u)return;
+    if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){err.textContent='That does not look like a Web App URL.';return;}
+    try{localStorage.setItem('stc_cloud_url',u);}catch(e){}
+  }
+  btn.disabled=true;err.textContent='Checking…';
+  const r=await cloud({action:'login',role:loginRole,username:un,password:p.value});
+  btn.disabled=false;
+  if(r.ok&&r.token){
+    try{sessionStorage.setItem(ROLE_KEY,r.role);sessionStorage.setItem('stc_token',r.token);sessionStorage.setItem('stc_scope',r.role==='admin'?'admin':'u_'+r.uid);
+      if(r.role==='user'){sessionStorage.setItem('stc_uid',r.uid);sessionStorage.setItem('stc_uname',r.username||un);}else{sessionStorage.removeItem('stc_uid');sessionStorage.removeItem('stc_uname');}}catch(e){err.textContent='Browser blocked session storage.';return;}
+    loginFails=0;p.value='';err.textContent='';
+    hardReload();
+  }else if(r.error==='badpass'){
+    loginFails++;
+    if(loginFails>=5){loginLockUntil=Date.now()+30000;loginFails=0;try{localStorage.setItem('stc_login_lock',String(loginLockUntil));}catch(e){}lgFail(p,err,'Too many wrong attempts. Locked for 30 seconds.');}
+    else lgFail(p,err,'Incorrect username or password. '+(5-loginFails)+(5-loginFails===1?' attempt':' attempts')+' left.');
+  }else if(r.error==='locked')lgFail(p,err,'Too many wrong attempts. Try again in 5 minutes.');
+  else if(r.error==='disabled')lgFail(p,err,'This account is disabled. Please contact the Admin.');
+  else err.textContent='Cannot reach the server. Check internet and the Web App URL (access must be "Anyone").';
+}
+async function logout(){
+  const dirty=(document.getElementById('panelNew').classList.contains('active')&&isFormDirty())||(document.getElementById('panelModules').classList.contains('active')&&modDirty());
+  if(dirty&&!confirm('You have unsaved changes. Logout anyway?'))return;
+  if(cloudDirty){toast('⟳ Syncing before logout…',3000);try{await runSync();}catch(e){}
+    if(cloudDirty&&!confirm('Some changes could not be uploaded yet (offline?). They stay safe on this device and upload at your next login. Logout anyway?'))return;}
+  if(everSynced&&!cloudDirty){   // everything is safe in the cloud -> leave no Admin / User data behind on this device
+    try{Object.keys(localStorage).forEach(k=>{if((k.indexOf('safety_training_')===0&&!/_corrupt_backup$/.test(k))||k.indexOf('stc_stale_backup_')===0||k===THUMBS_KEY)localStorage.removeItem(k);});}catch(e){}
+    try{await Promise.race([thumbTx(st=>st.clear()),new Promise(r=>setTimeout(r,1500))]);}catch(e){}
+  }
+  userRole=null;isAdmin=false;adminPending=null;approvalTok='';
+  try{['stc_role','stc_token','stc_scope','stc_uid','stc_uname',ADMIN_KEY].forEach(k=>sessionStorage.removeItem(k));}catch(e){}
+  hardReload();
+}
+document.querySelectorAll('.lg-role').forEach(b=>b.addEventListener('click',()=>setLoginRole(b.dataset.role)));
+(function(){
+  const p=document.getElementById('loginPass'),eye=document.getElementById('loginEye'),caps=document.getElementById('loginCaps');
+  eye.addEventListener('click',()=>{const show=p.type==='password';p.type=show?'text':'password';
+    document.getElementById('eyeOn').style.display=show?'none':'';document.getElementById('eyeOff').style.display=show?'':'none';
+    eye.setAttribute('aria-label',show?'Hide password':'Show password');eye.title=show?'Hide password':'Show password';p.focus();});
+  const cl=e=>{if(e.getModifierState)caps.hidden=!e.getModifierState('CapsLock');};
+  p.addEventListener('keydown',cl);p.addEventListener('keyup',cl);p.addEventListener('blur',()=>{caps.hidden=true;});
+  p.addEventListener('input',()=>{document.getElementById('loginErr').textContent='';});
+})();
+document.getElementById('loginBtn').addEventListener('click',submitLogin);
+document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')submitLogin();});
+document.getElementById('adminBtn').addEventListener('click',()=>{if(userRole)logout();else document.getElementById('loginPass').focus();});
+if(!userRole)setTimeout(()=>{const p=document.getElementById('loginUser')||document.getElementById('loginPass');if(p)p.focus();},60);
+document.getElementById('loginUser').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('loginPass').focus();}});
+
+/* ---- admin approval for DELETE actions (one time — does not change the logged-in role) ---- */
+function openAdminModal(msg){
+  document.getElementById('adminModalMsg').textContent=msg||'Deleting needs the admin password.';
+  document.getElementById('adminPass').value='';
+  document.getElementById('adminErr').textContent='';
+  document.getElementById('adminModal').style.display='flex';
+  setTimeout(()=>document.getElementById('adminPass').focus(),30);
+}
+function closeAdminModal(){document.getElementById('adminModal').style.display='none';adminPending=null;}
+function requireAdmin(cb,msg){
+  if(isAdmin){cb();return;}
+  adminPending=cb;openAdminModal(msg);
+}
+async function submitAdminLogin(){
+  const err=document.getElementById('adminErr'),now=Date.now(),pw=document.getElementById('adminPass'),b=document.getElementById('adminLoginBtn');
+  if(b.disabled)return;
+  if(now<adminLockUntil){err.textContent='Too many wrong attempts. '+Math.ceil((adminLockUntil-now)/1000)+' seconds.';return;}
+  if(!pw.value){err.textContent='Enter the admin password.';return;}
+  b.disabled=true;err.textContent='Checking…';
+  const r=await cloud({action:'verifyAdmin',token:cloudTok(),password:pw.value});
+  b.disabled=false;
+  if(r.ok&&r.approval){
+    approvalTok=r.approval;adminFails=0;err.textContent='';
+    const cb=adminPending;adminPending=null;
+    document.getElementById('adminModal').style.display='none';
+    toast('🛡 Admin approval granted (for this action only)');
+    if(cb)cb();
+  }else if(r.error==='badpass'){
+    adminFails++;
+    if(adminFails>=5){adminLockUntil=Date.now()+30000;adminFails=0;try{localStorage.setItem('stc_admin_lock',String(adminLockUntil));}catch(e){}err.textContent='5 wrong attempts. Locked for 30 seconds.';}
+    else err.textContent='❌ Wrong password ('+adminFails+'/5)';
+    pw.value='';pw.focus();
+  }else if(r.error==='auth'){closeAdminModal();handleErr(r);
+  }else err.textContent=r.error==='locked'?'Locked on the server. Try again in 5 minutes.':'Cannot reach the server.';
+}
+document.getElementById('adminLoginBtn').addEventListener('click',submitAdminLogin);
+document.getElementById('adminCancelBtn').addEventListener('click',closeAdminModal);
+document.getElementById('adminPass').addEventListener('keydown',e=>{if(e.key==='Enter')submitAdminLogin();if(e.key==='Escape')closeAdminModal();});
+document.getElementById('adminModal').addEventListener('click',e=>{if(e.target.id==='adminModal')closeAdminModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('adminModal').style.display==='flex')closeAdminModal();});
+
+/* ---------------- MANAGE MODULES ---------------- */
+let modDraft=[];
+function modDirty(){return modDraft.length!==MODULES.length||modDraft.some((m,i)=>m.orig!==i||m.name.trim()!==MODULES[i]||(m.hi||'').trim()!==hindiOf(MODULES[i]));}
+function startModuleManager(){modDelOk=false;
+  modDraft=MODULES.map((name,i)=>({name,orig:i,hi:hindiOf(name)}));
+  renderModuleManager();
+}
+function renderModuleManager(){
+  const tb=document.getElementById('modMgrBody');tb.innerHTML='';
+  modDraft.forEach((m,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${i+1}</td>
+      <td><input type="text" class="modName" data-i="${i}" value="${escapeHtml(m.name)}" placeholder="Module name">${m.orig==null?' <span class="badge badge-partial">New</span>':''}</td>
+      <td><div style="display:flex;gap:6px;align-items:center"><input type="text" class="modHi" data-i="${i}" value="${escapeHtml(m.hi!=null?m.hi:'')}" placeholder="हिंदी अर्थ (खाली = कोई नहीं)"><button type="button" class="btn btn-outline btn-sm" data-act="hiclear" data-i="${i}" title="Delete Hindi meaning">🗑</button></div></td>
+      <td style="text-align:center">${m.orig==null?'—':workers.filter(w=>{const t=w.trainings[m.orig];return t&&(t.date||t.trainer||t.trainerSign||t.workerSign);}).length+' / '+workers.length}</td>
+      <td><div class="row-actions">
+        <button class="btn btn-outline btn-sm" data-act="up" data-i="${i}" ${i===0?'disabled':''}>↑</button>
+        <button class="btn btn-outline btn-sm" data-act="down" data-i="${i}" ${i===modDraft.length-1?'disabled':''}>↓</button>
+        <button class="btn btn-danger btn-sm" data-act="del" data-i="${i}">🗑 Delete</button>
+      </div></td>`;
+    tb.appendChild(tr);
+  });
+  const removed=MODULES.length-modDraft.filter(m=>m.orig!=null).length;
+  document.getElementById('modMgrInfo').textContent='Total modules: '+modDraft.length+(removed>0?' • Delete marked: '+removed:'')+' • Saving applies to all '+workers.length+' worker card(s)';
+}
+document.getElementById('modMgrBody').addEventListener('input',e=>{
+  const hi=e.target.closest('.modHi');if(hi){modDraft[+hi.dataset.i].hi=hi.value;return;}
+  const el=e.target.closest('.modName');if(!el)return;
+  modDraft[+el.dataset.i].name=el.value;
+});
+document.getElementById('modMgrBody').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;
+  const i=+b.dataset.i,act=b.dataset.act;
+  if(act==='up'&&i>0){[modDraft[i-1],modDraft[i]]=[modDraft[i],modDraft[i-1]];}
+  else if(act==='down'&&i<modDraft.length-1){[modDraft[i+1],modDraft[i]]=[modDraft[i],modDraft[i+1]];}
+  else if(act==='hiclear'){requireAdmin(()=>{modDraft[i].hi='';renderModuleManager();},'Enter the admin password to delete the Hindi meaning.');return;}
+  else if(act==='del'){
+    if(modDraft.length<=1){toast('⚠ At least 1 module is required');return;}
+    requireAdmin(()=>{
+      if(i>=modDraft.length)return;
+      modDelOk=true;modDraft.splice(i,1);renderModuleManager();
+    },'Enter the admin password to delete this module.');
+    return;
+  }
+  renderModuleManager();
+});
+document.getElementById('modAddBtn').addEventListener('click',()=>{
+  modDraft.push({name:'',orig:null});renderModuleManager();
+  const inputs=document.querySelectorAll('#modMgrBody .modName');inputs[inputs.length-1].focus();
+});
+document.getElementById('modDiscardBtn').addEventListener('click',()=>{startModuleManager();toast('↩ Changes discarded');});
+document.getElementById('modDefaultBtn').addEventListener('click',()=>requireAdmin(()=>{
+  if(!confirm('Restore the default list of 25 modules? (It loads as a draft and is applied when you click Save Changes)'))return;
+  modDelOk=true;modDraft=DEFAULT_MODULES.map(name=>({name,orig:null,hi:HINDI_MAP[name.trim().toLowerCase()]||''}));
+  // keep data for same-named existing modules
+  modDraft.forEach(d=>{const j=MODULES.indexOf(d.name);if(j!==-1)d.orig=j;});
+  renderModuleManager();
+},'Enter the admin password to restore the default modules.'));
+function applyModules(adminOk){
+  const names=modDraft.map(m=>m.name.trim());
+  if(names.some(n=>!n)){toast('⚠ Module name cannot be empty');return;}
+  const lowered=names.map(n=>n.toLowerCase());
+  if(new Set(lowered).size!==lowered.length){const dup=names.find((n,i)=>lowered.indexOf(n.toLowerCase())!==i);toast('⚠ Duplicate module name: "'+dup+'" — make each name different',4500);return;}
+  // A module-list change shifts / re-labels data of EVERY worker card -> a normal user needs admin approval (one time, this action only)
+  const approved=isAdmin||adminOk===true;
+  if(!approved){requireAdmin(()=>applyModules(true),'Changing the module list (add / rename / reorder / Hindi) needs the admin password. It affects every worker card.');return;}
+  const keptOrig=new Set(modDraft.filter(m=>m.orig!=null).map(m=>m.orig));
+  const removedIdx=MODULES.map((_,i)=>i).filter(i=>!keptOrig.has(i));
+  const lost=workers.reduce((n,w)=>n+removedIdx.filter(i=>{const t=w.trainings[i];return t&&(t.date||t.trainer||t.trainerSign||t.workerSign);}).length,0);
+  const go=()=>{
+    let msg='Save modules?';
+    if(removedIdx.length){
+      msg=removedIdx.length+' module(s) will be deleted:\n• '+removedIdx.map(i=>MODULES[i].trim()).join('\n• ')+'\n\n'+
+          (lost?lost+' training record(s) will be removed from the workers\' cards.\n\n':'')+'Continue?';
+    }
+    if(!confirm(msg))return;
+    const blank=()=>({date:'',trainer:'',trainerSign:false,workerSign:false});
+    const now=Date.now();
+    workers.forEach(w=>{
+      w.trainings=modDraft.map(m=>m.orig!=null&&w.trainings[m.orig]?w.trainings[m.orig]:blank());
+      w.updatedAt=now;
+    });
+    setHindi(modDraft.map((m,i)=>({name:names[i],hi:m.hi||''})));
+    MODULES=names;saveModules();save();
+    populateAdvModule();resetForm();renderTable();renderDashboard();
+    startModuleManager();
+    toast('✅ Modules updated');
+  };
+  if(removedIdx.length&&!modDelOk&&!approved)requireAdmin(go,'Enter the admin password to delete modules.');else go();
+}
+document.getElementById('modSaveBtn').addEventListener('click',()=>applyModules());
+
+/* ---------------- ADD / REMOVE MODULE FROM CARD SCREEN (staged: applied ONLY when Save / Update Card is clicked) ---------------- */
+let cardDraft=[],viewPending=false;
+function draftHi(m){return m.hi!=null?m.hi:(m.orig!=null?hindiOf(MODULES[m.orig]):hindiOf(m.name));}
+function freshDraft(){cardDraft=MODULES.map((name,i)=>({name,orig:i}));cardModDelOk=false;cardModOk=false;}
+function draftChanged(){return cardDraft.length!==MODULES.length||cardDraft.some((m,i)=>m.orig!==i||m.name!==MODULES[i]||(m.hi!=null&&m.hi!==draftBaseHi(m)));}
+function draftBaseHi(m){return m.orig!=null?hindiOf(MODULES[m.orig]):hindiOf(m.name);}
+function markPendingChange(){
+  if(formViewMode){viewPending=true;const sb=document.getElementById('saveWorkerBtn');sb.style.display='inline-block';sb.textContent='💾 Update Card';}
+}
+function stageModuleChange(mutate){
+  cardModOk=true;   // every caller has already got admin approval
+  const formT=collectTrainings(),ro=formViewMode;
+  mutate(cardDraft,formT);
+  buildModuleRows(formT);
+  setFormReadOnly(ro);
+  markPendingChange();
+}
+function commitCardModules(next){
+  if(!isAdmin&&!cardModOk){requireAdmin(()=>{cardModOk=true;commitCardModules(next);},'Changing the module list needs the admin password.');return;}
+  const kept=new Set(cardDraft.filter(m=>m.orig!=null).map(m=>m.orig));
+  const removedIdx=MODULES.map((_,i)=>i).filter(i=>!kept.has(i));
+  const go=()=>{
+    if(removedIdx.length){
+      const lost=workers.filter(w=>removedIdx.some(i=>{const t=w.trainings[i];return t&&(t.date||t.trainer||t.trainerSign||t.workerSign);})).length;
+      if(!confirm('These module(s) will be deleted for ALL workers:\n• '+removedIdx.map(i=>MODULES[i].trim()).join('\n• ')+'\n\n'+(lost?lost+' worker(s) have training data in them - it will be removed.\n\n':'')+'Continue?'))return;
+    }
+    const names=cardDraft.map(m=>m.name),blank=()=>({date:'',trainer:'',trainerSign:false,workerSign:false}),now=Date.now();
+    workers.forEach(w=>{w.trainings=cardDraft.map(m=>m.orig!=null&&w.trainings[m.orig]?w.trainings[m.orig]:blank());w.updatedAt=now;});
+    setHindi(cardDraft.map(m=>({name:m.name,hi:draftHi(m)})));
+    MODULES=names;saveModules();
+    freshDraft();
+    populateAdvModule();
+    next();
+  };
+  if(removedIdx.length&&!cardModDelOk)requireAdmin(go,'Enter the admin password to save the module deletion.');else go();
+}
+document.getElementById('moduleTableBody').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act="removeModule"]');if(!b)return;
+  const idx=+b.closest('tr').dataset.i;
+  if(cardDraft.length<=1){toast('⚠ At least 1 module is required');return;}
+  requireAdmin(()=>{
+    const m=cardDraft[idx];if(!m)return;
+    if(!confirm('Remove module "'+m.name.trim()+'" from the list?\n\nNothing is deleted until you click Save / Update Card.'))return;
+    cardModDelOk=true;stageModuleChange((d,t)=>{d.splice(idx,1);t.splice(idx,1);});
+    toast('✖ Module marked for removal — click Save / Update Card to apply');
+  },'Enter the admin password to remove this module.');
+});
+document.getElementById('moduleTableBody').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act="editModule"]');if(!b)return;
+  const idx=+b.closest('tr').dataset.i;
+  requireAdmin(()=>{
+    const m=cardDraft[idx];if(!m)return;
+    const nn=prompt('Edit module name (applies to ALL workers after Save):',m.name);
+    if(nn===null)return;
+    const name=nn.trim();
+    if(!name){toast('⚠ Module name cannot be empty');return;}
+    if(cardDraft.some((x,i)=>i!==idx&&x.name.trim().toLowerCase()===name.toLowerCase())){toast('⚠ This module already exists');return;}
+    if(name===m.name)return;
+    stageModuleChange(d=>{d[idx].name=name;});
+    toast('✎ Module edited — click Save / Update Card to apply');
+  },'Renaming a module needs the admin password. The new name applies to every worker card.');
+});
+document.getElementById('moduleTableBody').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act="editHindi"],button[data-act="delHindi"]');if(!b)return;
+  const idx=+b.closest('tr').dataset.i,del=b.dataset.act==='delHindi';
+  requireAdmin(()=>{
+    const m=cardDraft[idx];if(!m)return;
+    const cur=draftHi(m);
+    if(del){
+      if(!cur){toast('इस module में हिंदी अर्थ पहले से खाली है');return;}
+      if(!confirm('Delete the Hindi meaning of "'+m.name.trim()+'"?\n\n'+cur+'\n\n(Applied after you click Save / Update Card)'))return;
+      stageModuleChange(d=>{d[idx].hi='';});
+      toast('🗑 Hindi deleted — click Save / Update Card to apply');
+      return;
+    }
+    const nv=prompt('हिंदी अर्थ लिखें / बदलें (खाली छोड़ने पर हिंदी हट जाएगी):',cur);
+    if(nv===null)return;
+    const val=nv.trim();
+    if(val===cur)return;
+        stageModuleChange(d=>{d[idx].hi=val;});
+    toast(val?'✎ Hindi updated — click Save / Update Card to apply':'🗑 Hindi deleted — click Save / Update Card to apply');
+  },'Changing or removing the Hindi meaning needs the admin password. It affects every worker card.');
+});
+document.getElementById('addModuleFromCardBtn').addEventListener('click',()=>requireAdmin(()=>{
+  const name=(prompt('Enter the new training module name:')||'').trim();
+  if(!name)return;
+  if(cardDraft.some(m=>m.name.trim().toLowerCase()===name.toLowerCase())){toast('⚠ This module already exists');return;}
+  stageModuleChange((d,t)=>{d.push({name,orig:null});t.push({date:'',trainer:'',trainerSign:false,workerSign:false});});
+  toast('➕ Module added — click Save / Update Card to apply');
+  const tb=document.getElementById('moduleTableBody');if(tb.lastElementChild)tb.lastElementChild.scrollIntoView({behavior:'smooth',block:'center'});
+},'Adding a module needs the admin password. It affects every worker card (and Complete / Partial status).'));
+
+
+/* ---------------- FOLDERS: NEW / DELETE ---------------- */
+function addFolder(){
+  (()=>{
+    const name=(prompt('New folder name:')||'').trim();
+    if(!name)return;
+    if(FOLDERS.some(f=>f.trim().toLowerCase()===name.toLowerCase())){toast('⚠ This folder already exists');return;}
+    FOLDERS.push(name);saveFolders(Date.now());rebuildFolderSelects();renderDashboard();toast('📁 Folder created: '+name);
+  })();
+}
+function deleteFolder(f){
+  requireAdmin(()=>{
+    if(FOLDERS.length<=1){toast('⚠ At least 1 folder is required');return;}
+    const inF=workers.filter(w=>(w.folder||FOLDERS[0])===f);
+    const n=inF.length;
+    const msg=n?'Folder "'+f+'" has '+n+' worker card(s).\n\nDelete the folder AND all '+n+' worker card(s) inside it?\n\nThis cannot be undone.'
+               :'Delete folder "'+f+'"?';
+    if(!confirm(msg))return;
+    const prevList=workers.slice(),prevDel=new Set(deletedIds);
+    if(n){
+      const ids=new Set(inF.map(w=>w.id));
+      workers=workers.filter(w=>!ids.has(w.id));
+      ids.forEach(id=>deletedIds.add(id));
+      if(!save()){workers=prevList;deletedIds=prevDel;return;}
+      saveDeleted(deletedIds);
+    }
+    const i=FOLDERS.indexOf(f);if(i>-1)FOLDERS.splice(i,1);
+    if(activeFolder===f)activeFolder='';
+    saveFolders(Date.now());rebuildFolderSelects();renderDashboard();renderTable();
+    toast('🗑 Folder deleted: '+f+(n?' (+ '+n+' worker card'+(n===1?'':'s')+')':''),3500);
+  },'Enter the admin password to delete the folder "'+f+'".');
+}
+document.getElementById('addFolderBtn').addEventListener('click',addFolder);
+
+/* ---------------- MODERN UI: dark mode, count-up ---------------- */
+
+/* If the same site is open in another tab and data is changed there, this tab would silently overwrite it on its next save. */
+let _stTimer=null;
+window.addEventListener('storage',e=>{
+  if(e.storageArea!==localStorage)return;
+  if(e.key&&![STORAGE_KEY,MODULES_KEY,FOLDERS_KEY,HINDI_KEY].includes(e.key))return;
+  clearTimeout(_stTimer);
+  _stTimer=setTimeout(()=>{
+    const busy=(document.getElementById('panelNew').classList.contains('active')&&isFormDirty())||
+      (document.getElementById('panelModules').classList.contains('active')&&modDirty())||
+      document.getElementById('adminModal').style.display==='flex';
+    if(busy){toast('⚠ Data was changed in another tab. Save or discard your work here, then refresh this page before saving.',8000);return;}
+    toast('🔄 Data was changed in another tab — refreshing…',1500);
+    setTimeout(()=>hardReload(),700);
+  },400);
+});
+/* ================= GOOGLE SHEET + DRIVE SYNC (separate Admin / User stores) ================= */
+const CLOUD_URL='https://script.google.com/macros/s/AKfycbzvDMEnCd_KZr-LRk-0EUae3TzvokwK8eJ6nd8UOM1xBGRlJXAlTepRGS9C1w9ajezzlg/exec';   // permanently configured Apps Script sync endpoint
+const SCOPE=SESS.scope;
+let everSynced=false,cloudDirty=false,localRev=0,syncing=false,syncTimer=null,srvRev=-1,fetchingPh=false;const phTried=new Set();
+function cloudUrl(){let u=CLOUD_URL;if(!u){try{u=localStorage.getItem('stc_cloud_url')||'';}catch(e){}}return u;}
+function cloudTok(){try{return sessionStorage.getItem('stc_token')||'';}catch(e){return '';}}
+function cloud(body){
+  const url=cloudUrl();if(!url)return Promise.resolve({ok:false,error:'nourl'});
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),90000);
+  return fetch(url,{method:'POST',body:JSON.stringify(body),signal:ctl.signal}).then(r=>r.json()).catch(()=>({ok:false,error:'network'})).finally(()=>clearTimeout(to));
+}
+function api(body){return cloud(Object.assign({token:cloudTok(),scope:SCOPE,approval:approvalTok},body));}
+function setStat(t,c){const e=document.getElementById('cloudStat');if(!e)return;
+  /* Normal states (Synced / Saving / Syncing) are hidden; only problems (⚠ Offline / Sync error) are shown */
+  const show=/^⚠/.test(t);e.hidden=!show;e.textContent=show?t:'';e.style.color=c==='bad'?'var(--danger-dark)':c==='warn'?'var(--amber-dark)':c==='ok'?'var(--success)':'';}
+function stripForCloud(w){const o=Object.assign({},w);delete o.photo;delete o.thumb;return o;}
+function persistLocal(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(workers));}catch(e){}}
+function formBusy(){return (document.getElementById('panelNew').classList.contains('active')&&isFormDirty())||(document.getElementById('panelModules').classList.contains('active')&&modDirty())||document.getElementById('adminModal').style.display==='flex';}
+function scheduleSync(){if(!cloudTok())return;cloudDirty=true;localRev++;setStat('● Saving…','warn');clearTimeout(syncTimer);syncTimer=setTimeout(()=>runSync(),1500);}
+function handleErr(r){
+  if(r.error==='badscope'){try{sessionStorage.setItem('stc_scope','admin');}catch(e){}hardReload();return;}
+  if(r.error==='auth'){toast('🔒 Session expired. Please login again (unsynced changes stay safe on this device).',4000);try{['stc_token','stc_role','stc_scope','stc_uid','stc_uname'].forEach(k=>sessionStorage.removeItem(k));}catch(e){}setTimeout(()=>hardReload(),2500);return;}
+  if(r.error==='network'||r.error==='nourl')setStat('⚠ Offline — saved on this device','warn');
+  else{setStat('⚠ Sync error','bad');toast('⚠ Sync problem: '+(r.msg||r.error||'unknown'),5000);}
+}
+async function uploadPendingPhotos(){   // new / changed photos -> Drive, card keeps only the file id
+  for(const w of workers.slice()){
+    const p=w.photo;if(typeof p!=='string'||p.indexOf('data:image')!==0)continue;
+    const r=await api({action:'upload',cardId:w.id,data:p});
+    if(r.ok&&r.fileId){
+      THUMBS[r.fileId]=p;thumbTx(st=>st.put(p,r.fileId));
+      const cur=workers.find(x=>x.id===w.id);
+      if(cur&&cur.photo===p){cur.photoFileId=r.fileId;cur.photoUrl='';delete cur.photo;delete cur.thumb;delete cur.photoClear;cur.updatedAt=Math.max(+cur.updatedAt||0,Date.now());persistLocal();}
+    }else if(r.error==='auth')return r;
+  }
+  return null;
+}
+async function fetchMissingPhotos(){
+  if(fetchingPh)return;fetchingPh=true;
+  try{
+    const miss=[...new Set(workers.filter(w=>w.photoFileId&&!w.photo&&!THUMBS[w.photoFileId]&&!phTried.has(w.photoFileId)).map(w=>w.photoFileId))];
+    for(let i=0;i<miss.length;i+=8){
+      const part=miss.slice(i,i+8);part.forEach(x=>phTried.add(x));
+      const r=await api({action:'photos',ids:part});
+      if(!r.ok){if(r.error==='network'||r.error==='nourl')part.forEach(x=>phTried.delete(x));if(r.error==='auth')handleErr(r);break;}
+      const ids=Object.keys(r.photos||{});ids.forEach(id=>{THUMBS[id]=r.photos[id];});
+      if(ids.length){thumbTx(st=>ids.forEach(id=>st.put(THUMBS[id],id)));renderTable();}
+    }
+  }finally{fetchingPh=false;}
+}
+function applyCloud(r){   // returns false when it must wait (user is in the middle of editing)
+  const modsNew=!!(r.modules&&Array.isArray(r.modules.list)&&r.modules.list.length&&(+r.modules.ts||0)>modulesTs);
+  const fNew=!!(r.folders&&Array.isArray(r.folders.list)&&r.folders.list.length&&(+r.folders.ts||0)>foldersTs);
+  if((modsNew||fNew||r.stale)&&formBusy())return false;
+  if(r.stale){try{localStorage.setItem('stc_stale_backup_'+SCOPE,JSON.stringify(workers.map(stripForCloud)));}catch(e){}}
+  const local=new Map(workers.map(w=>[w.id,w]));
+  if(modsNew){
+    MODULES=r.modules.list.map(cleanModuleName);modulesTs=+r.modules.ts;
+    const h=r.modules.hindi;if(h&&typeof h==='object'&&!Array.isArray(h)){HINDI_STORE=h;try{localStorage.setItem(HINDI_KEY,JSON.stringify(h));}catch(e){}}
+    try{localStorage.setItem(MODULES_KEY,JSON.stringify(MODULES));localStorage.setItem(MODULES_TS_KEY,String(modulesTs));}catch(e){}
+  }
+  if(fNew){
+    FOLDERS.length=0;r.folders.list.forEach(x=>FOLDERS.push(x));foldersTs=+r.folders.ts;
+    try{localStorage.setItem(FOLDERS_KEY,JSON.stringify(FOLDERS));localStorage.setItem(FOLDERS_TS_KEY,String(foldersTs));}catch(e){}
+  }
+  workers=(r.cards||[]).filter(c=>c&&typeof c==='object'&&c.id).map(c=>{const l=local.get(c.id);if(l&&typeof l.photo==='string'&&l.photo)c.photo=l.photo;return c;});
+  deletedIds=new Set(r.deleted||[]);saveDeleted(deletedIds);
+  normalizeTrainings();persistLocal();
+  const lostEdits=!!(r.stale&&cloudDirty);   // edits made here were NOT applied because another device changed the module list first
+  if(modsNew||fNew){toast(lostEdits?'⚠ Another device changed the module list, so your last edits here were not applied (a backup copy was kept on this device). Reloading…':'🔄 Settings updated from the cloud — reloading…',lostEdits?6000:1500);setTimeout(()=>hardReload(),lostEdits?5500:700);return true;}
+  if(lostEdits)toast('⚠ Another device changed the module list, so your last edits here were not applied (a backup copy was kept on this device). Please check your data.',7000);
+  syncFolders();renderTable();window.__cuSkip=true;renderDashboard();setTimeout(()=>{window.__cuSkip=false;},0);fetchMissingPhotos();
+  return true;
+}
+async function runSync(){
+  if(!cloudTok())return;
+  if(syncing){clearTimeout(syncTimer);syncTimer=setTimeout(()=>runSync(),1200);return;}
+  syncing=true;const start=localRev;
+  try{
+    setStat('⟳ Syncing…');
+    const up=await uploadPendingPhotos();if(up){handleErr(up);return;}
+    const r=await api({action:'sync',cards:workers.map(stripForCloud),deleted:[...deletedIds],
+      modules:{list:MODULES,hindi:HINDI_STORE,ts:modulesTs},folders:{list:FOLDERS,ts:foldersTs}});
+    if(!r.ok){handleErr(r);return;}
+    srvRev=r.rev;
+    if(start!==localRev){setStat('● Saving…','warn');return;}
+    everSynced=true;   // newer edits are queued; next run applies the merge
+    if(applyCloud(r)){cloudDirty=false;approvalTok='';setStat('✔ Synced'+(SCOPE!=='admin'&&userRole==='admin'?' · '+scopeLabel(SCOPE):''),'ok');}
+    else{srvRev=-1;setStat('⏸ Finish editing to refresh','warn');}   // forget the revision so the next ping retries the refresh
+  }catch(e){setStat('⚠ Sync error','bad');console.warn(e);}
+  finally{syncing=false;}
+}
+function cloudInit(){
+  if(!userRole||!cloudTok())return;
+  setStat('⟳ Connecting…');
+  THUMBS_READY.then(()=>runSync());
+  if(userRole==='admin')loadUsers();
+  setInterval(async()=>{
+    if(document.hidden||syncing)return;
+    if(cloudDirty){runSync();return;}
+    const r=await api({action:'ping'});
+    if(r.ok&&r.rev!==srvRev)runSync();else if(!r.ok)handleErr(r);
+  },45000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)runSync();});
+  window.addEventListener('online',()=>runSync());
+  window.addEventListener('beforeunload',e=>{if(cloudDirty&&!_noUnloadWarn){e.preventDefault();e.returnValue='';}});
+  document.getElementById('scopeSel').addEventListener('change',async e=>{
+    if(formBusy()&&!confirm('You have unsaved changes. Switch anyway?')){e.target.value=SCOPE;return;}
+    if(cloudDirty){toast('⟳ Syncing…',2500);await runSync();}
+    try{sessionStorage.setItem('stc_scope',e.target.value);}catch(x){}
+    hardReload();
+  });
+}
+
+let USERS=[],LEGACY=false;
+function scopeLabel(sc){if(sc==='admin')return '🛡 Admin data';if(sc==='user')return '📦 Old shared User data';const u=USERS.find(x=>'u_'+x.id===sc);return '👤 '+(u?u.username:sc.slice(2));}
+function fillScopeSel(){
+  const sb=document.getElementById('scopeSel');if(!sb)return;
+  sb.innerHTML='';const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sb.appendChild(o);};
+  add('admin',scopeLabel('admin'));
+  USERS.forEach(u=>add('u_'+u.id,'👤 '+u.username+(u.disabled?' (disabled)':'')));
+  if(LEGACY||SCOPE==='user')add('user',scopeLabel('user'));
+  if(![...sb.options].some(o=>o.value===SCOPE))add(SCOPE,scopeLabel(SCOPE));
+  sb.value=SCOPE;
+}
+async function loadUsers(){
+  if(userRole!=='admin')return;
+  const r=await api({action:'listUsers'});
+  if(r.ok){USERS=r.users||[];LEGACY=!!r.legacy;fillScopeSel();renderUsersPanel();}
+  else if(r.error==='auth'||r.error==='badscope')handleErr(r);
+}
+function renderUsersPanel(){
+  const tb=document.getElementById('usersBody');if(!tb)return;tb.innerHTML='';
+  document.getElementById('usersLegacy').style.display=LEGACY?'block':'none';
+  if(!USERS.length){tb.innerHTML='<tr><td colspan="5" class="empty-state" style="padding:22px 10px">No user accounts yet. Create the first one above.</td></tr>';return;}
+  USERS.forEach(u=>{
+    const tr=document.createElement('tr'),id=escapeHtml(u.id);
+    tr.innerHTML=`<td><b>${escapeHtml(u.username)}</b></td><td>${u.created?escapeHtml(new Date(u.created).toLocaleDateString()):''}</td><td>${+u.cards||0}</td>
+      <td>${u.disabled?'<span class="badge badge-none">Disabled</span>':'<span class="badge badge-complete">Active</span>'}</td>
+      <td><div class="row-actions"><button class="btn btn-primary btn-sm" data-act="open" data-id="${id}">📂 Open data</button><button class="btn btn-outline btn-sm" data-act="pw" data-id="${id}">🔑 Reset password</button><button class="btn btn-outline btn-sm" data-act="dis" data-id="${id}">${u.disabled?'✔ Enable':'⛔ Disable'}</button>${LEGACY?`<button class="btn btn-outline btn-sm" data-act="adopt" data-id="${id}">📦 Give old shared data</button>`:''}</div></td>`;
+    tb.appendChild(tr);
+  });
+}
+async function userAction(body,okMsg){
+  const r=await api(body);
+  if(r.ok){toast(okMsg);await loadUsers();return r;}
+  if(r.error==='auth'){handleErr(r);return r;}
+  toast('⚠ '+(r.msg||r.error||'Failed'),4000);return r;
+}
+document.getElementById('nuBtn').addEventListener('click',async()=>{
+  const n=document.getElementById('nuName'),p=document.getElementById('nuPass');
+  const r=await userAction({action:'createUser',username:n.value.trim(),password:p.value},'✅ User created');
+  if(r&&r.ok){n.value='';p.value='';}
+});
+document.getElementById('usersBody').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const u=USERS.find(x=>x.id===b.dataset.id);if(!u)return;
+  if(b.dataset.act==='open'){const sb=document.getElementById('scopeSel');sb.value='u_'+u.id;sb.dispatchEvent(new Event('change'));}
+  else if(b.dataset.act==='pw'){const np=prompt('New password for "'+u.username+'" (minimum 6 characters):');if(np===null)return;await userAction({action:'resetPassword',id:u.id,password:np},'🔑 Password changed');}
+  else if(b.dataset.act==='dis'){if(!u.disabled&&!confirm('Disable "'+u.username+'"? They will not be able to log in (their data is kept).'))return;await userAction({action:'setDisabled',id:u.id,disabled:!u.disabled},u.disabled?'✔ User enabled':'⛔ User disabled');}
+  else if(b.dataset.act==='adopt'){
+    if(!confirm('Move ALL old shared User data to "'+u.username+'"?\n\nThis user must have no data yet. After this, only that user (and Admin) can see it.'))return;
+    const r=await userAction({action:'adoptLegacy',id:u.id},'📦 Old data moved to '+u.username);
+    if(r&&r.ok&&SCOPE==='user'){try{sessionStorage.setItem('stc_scope','admin');}catch(x){}hardReload();}
+  }
+});
+
+populateAdvModule();updateAdminUI();
+if(userRole)load();syncFolders();freshDraft();buildModuleRows(blankTrainings());resetListFilters();renderTable();renderDashboard();cloudInit();
+/* ---------------- MODERN UI: theme, count-up, ripple, shortcuts ---------------- */
+(function(){try{
+const root=document.documentElement,T=window.STC;
+  const ICON='<svg class="tc-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.6"/><path d="M20 4v4.6h-4.6"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.4"/><path d="M4 20v-4.6h4.6"/></svg>';
+  const dock=document.createElement('div');dock.id='themeDock';
+  dock.innerHTML='<button type="button" id="themeCycle" class="tcycle" title="Click for the next theme (Shift+click for the previous)"><span class="pdot"></span><span id="paletteName"></span>'+ICON+'</button>';
+  document.querySelector('header').appendChild(dock);
+  const hb=document.getElementById('themeCycle'),lgb=document.getElementById('lgThemeBtn'),pn=document.getElementById('paletteName');
+  function label(){const p=T.list.find(x=>x.id===T.id);return p.n+' · '+(T.mode==='dark'?'Dark':'Light');}
+  function sync(){pn.textContent=label();hb.setAttribute('aria-label','Theme: '+label()+'. Click for the next theme.');if(lgb){lgb.setAttribute('aria-label','Theme: '+label()+'. Click for the next theme.');lgb.title='Theme: '+label()+' (click to change)';}}
+  T.on(sync);sync();
+  function go(e){T.cycle(e.shiftKey?-1:1);const b=e.currentTarget;b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');if(typeof toast==='function')toast('🎨 '+label(),1300);}
+  hb.addEventListener('click',go);if(lgb)lgb.addEventListener('click',go);
+  // printed card uses the colours of the chosen palette (light version), never the dark one
+  let kept=null;
+  window.addEventListener('beforeprint',()=>{kept=[root.getAttribute('data-theme'),root.getAttribute('data-mode')];root.setAttribute('data-mode','light');});
+  window.addEventListener('afterprint',()=>{if(kept){root.setAttribute('data-theme',kept[0]);root.setAttribute('data-mode',kept[1]);kept=null;}});
+  // animated numbers on stat cards
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const countUp=b=>{if(b.dataset.cu)return;b.dataset.cu='1';if(window.__cuSkip)return;const n=parseInt(b.textContent,10);if(reduce||isNaN(n)||n<1)return;
+    const t0=performance.now(),d=700;const step=t=>{const k=Math.min(1,(t-t0)/d);b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);};
+  const runCU=()=>document.querySelectorAll('#panelDashboard .stat b').forEach(countUp);
+  const mo=new MutationObserver(runCU);['dashStats','folderCards'].forEach(id=>{const r=document.getElementById(id);if(r)mo.observe(r,{childList:true});});
+  runCU();
+  // button ripple
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn');if(!b||b.disabled)return;
+    const r=b.getBoundingClientRect(),sz=Math.max(r.width,r.height),sp=document.createElement('span');sp.className='ripple';
+    sp.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+(e.clientX-r.left-sz/2)+'px;top:'+(e.clientY-r.top-sz/2)+'px';
+    b.appendChild(sp);setTimeout(()=>sp.remove(),650);});
+  // back-to-top
+  const up=document.createElement('button');up.id='toTop';up.type='button';up.title='Back to top';up.textContent='↑';
+  up.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));document.body.appendChild(up);
+  window.addEventListener('scroll',()=>up.classList.toggle('show',window.scrollY>400),{passive:true});
+  // press "/" to jump to search
+  document.addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||!userRole)return;
+    const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+    const si=document.getElementById('searchInput');if(!si)return;e.preventDefault();
+    const nb=document.querySelector('.nav-btn[data-panel="panelList"]');if(nb)nb.click();si.focus();si.select();});
+}catch(e){console.warn('UI layer',e);}})();
+</script>
+<script>
+/* Photo helpers (used when adding / editing a worker photo) */
+function makeFitThumb(dataUrl,cb){
+  const steps=[[400,0.85],[360,0.8],[320,0.74],[280,0.68],[240,0.6],[200,0.52],[160,0.45]];
+  let i=0;
+  const next=()=>{
+    if(i>=steps.length){cb(null);return;}
+    const st=steps[i++];
+    makeThumb(dataUrl,t=>{if(t&&t.length<=46000)cb(t);else next();},st[0],st[1]);
+  };
+  next();
+}
+function makeThumb(dataUrl,cb,maxDim,q){
+  const img=new Image();
+  img.onload=()=>{try{
+    const sc=Math.min(1,(maxDim||300)/Math.max(img.width,img.height,1));
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    cb(c.toDataURL('image/jpeg',q||0.72));
+  }catch(e){cb(null);}};
+  img.onerror=()=>cb(null);
+  img.src=dataUrl;
+}
+/* Remove any leftover Google Sheet / Drive connection data from this browser */
+try{Object.keys(localStorage).forEach(k=>{if(k.indexOf("stc_script_url_v1")===0||k.indexOf("stc_sync_state_v1")===0)localStorage.removeItem(k);});}catch(e){}
+</script>
+</body>
+</html>
